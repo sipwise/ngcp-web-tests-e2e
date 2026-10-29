@@ -5,7 +5,15 @@ FROM docker.mgm.sipwise.com/sipwise-trixie:latest
 # is updated with the current date. It will force refresh of all
 # of the base images and things like `apt-get update` won't be using
 # old cached versions when the Dockerfile is built.
-ENV REFRESHED_AT=2026-01-30
+ENV REFRESHED_AT=2026-12-01
+ENV NODE_PATH=/usr/lib/nodejs:/usr/share/nodejs
+
+# Prepare .bash_history for test runs
+RUN echo "./run_web_e2e" > /root/.bash_history
+
+# files that get-code generates
+COPY t/sources.list.d/builddeps.list /etc/apt/sources.list.d/
+COPY t/sources.list.d/preferences /etc/apt/preferences.d/
 
 RUN apt-get update && \
     apt-get install --assume-yes --no-install-recommends \
@@ -13,32 +21,41 @@ RUN apt-get update && \
         iproute2 \
         libdbus-glib-1-2 libgtk2.0-0 libgtk-3-0 libnotify-dev libgbm-dev libnss3 libxss1 libasound2 libxtst6 \
         nodejs \
+        unzip \
         wget \
         xauth \
         xvfb \
-        xz-utils \
-        yarnpkg && \
+        xz-utils && \
     apt-get clean
 
-# installing Chrome (136.0.7103.59)
+# Install yarn (4.18.1) as a real executable, so it also works in
+# non-interactive scripts like run_web_e2e (aliases don't)
+COPY .yarn/releases/ /opt/yarn/
+RUN printf '#!/bin/sh\nexec node /opt/yarn/yarn-*.cjs "$@"\n' > /usr/local/bin/yarn && \
+    chmod +x /usr/local/bin/yarn
+RUN node --version && yarn --version
+
+# Installing Chrome (142.0.7444.59)
 RUN wget https://deb.sipwise.com/files/google-chrome-stable_current_142_amd64.deb && \
     apt install -y ./google-chrome-stable_current_142_amd64.deb && \
     rm -f google-chrome-stable_current_142_amd64.deb
 
-# installing firefox (lang=en_US) (138.0.1)
+# Installing Firefox (lang=en_US) (144.0.2)
 RUN wget https://deb.sipwise.com/files/firefox-144.0.2.deb && \
     apt install -y ./firefox-144.0.2.deb  && \
     rm -f firefox-144.0.2.deb
 
 WORKDIR /code
+
 ADD package.json /code/
 ADD yarn.lock /code/
-RUN yarnpkg install
-RUN yarnpkg cypress install -f && \
-    yarnpkg cypress verify
+ADD .yarnrc.yml /code/
 
-
-RUN echo "./run_web_e2e" >/root/.bash_history
+# Install Cypress (15.6.0) and dependencies, check if its installed properly
+RUN yarn install && \
+    yarn cypress install -f && \
+    yarn cypress verify && \
+    yarn cypress --version
 
 ################################################################################
 # Instructions for usage
