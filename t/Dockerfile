@@ -5,40 +5,58 @@ FROM docker.mgm.sipwise.com/sipwise-trixie:latest
 # is updated with the current date. It will force refresh of all
 # of the base images and things like `apt-get update` won't be using
 # old cached versions when the Dockerfile is built.
-ENV REFRESHED_AT=2026-01-30
+ENV REFRESHED_AT=2026-12-07
+ENV NODE_PATH=/usr/lib/nodejs:/usr/share/nodejs
 
+# Prepare .bash_history for test runs
+RUN echo "./run_web_e2e" > /root/.bash_history
+
+# Files that get-code generates
+COPY t/sources.list.d/builddeps.list /etc/apt/sources.list.d/
+COPY t/sources.list.d/preferences /etc/apt/preferences.d/
+
+# Set up base system and dependencies, install Node 26
 RUN apt-get update && \
     apt-get install --assume-yes --no-install-recommends \
         bzip2 \
+        iproute2 \
         libdbus-glib-1-2 libgtk2.0-0 libgtk-3-0 libnotify-dev libgbm-dev libnss3 libxss1 libasound2 libxtst6 \
         nodejs \
+        unzip \
         wget \
-        yarnpkg \
         xauth \
         xvfb \
         xz-utils && \
     apt-get clean
 
-# installing Chrome (136.0.7103.59)
+# Installing Chrome (136.0.7103.59)
 RUN wget https://deb.sipwise.com/files/google-chrome-stable_136_amd64.deb && \
     apt install -y ./google-chrome-stable_136_amd64.deb  && \
-    rm -f google-chrome-stable_current_amd64.deb
+    rm -f google-chrome-stable_136_amd64.deb
 
-# installing firefox (lang=en_US) (138.0.1)
+# Installing Firefox (lang=en_US) (138.0.1)
 RUN wget https://deb.sipwise.com/files/firefox-138.0.1.tar.xz && \
     tar xvf firefox-138.0.1.tar.xz && \
     ln -s /home/selenium/firefox/firefox /usr/bin/firefox && \
     rm -f firefox-138.0.1.tar.xz
 
 WORKDIR /code
+
+# Install yarn (1.22.22) as a real executable, so it also works in
+# non-interactive scripts like run_web_e2e (aliases don't).
+COPY .yarn/releases/ /code/.yarn/releases/
+RUN printf '#!/bin/sh\nexec node /code/.yarn/releases/yarn-1.22.22.js "$@"\n' > /usr/local/bin/yarn && \
+    chmod +x /usr/local/bin/yarn
+RUN node --version && yarn --version
+
+# Install Cypress (14.3.3) and dependencies, check if its installed properly
 ADD package.json /code/
 ADD yarn.lock /code/
-RUN yarnpkg install
-RUN yarnpkg cypress install -f && \
-    yarnpkg cypress verify
-
-
-RUN echo "./run_web_e2e" >/root/.bash_history
+ADD .yarnrc /code/
+RUN yarn install && \
+    yarn cypress install -f && \
+    yarn cypress verify && \
+    yarn cypress --version
 
 ################################################################################
 # Instructions for usage
@@ -52,7 +70,7 @@ RUN echo "./run_web_e2e" >/root/.bash_history
 # % docker build --tag="ngcp-web-tests-e2e-trixie" -f ./t/Dockerfile .
 #
 # 1b. Use the existing docker image:
-# % docker pull docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie
+# % docker pull docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie:13.5
 #
 # 2. Run the container:
 # CSC - run the following command from root folder of git repository to run a new container:
