@@ -10,7 +10,6 @@ import {
     apiRemoveSubscriberBy,
     getRandomNum,
     searchInDataTable,
-    waitPageProgressAUI,
     apiCreateCFSourceSet,
     apiRemoveCFSourceSetBy,
     deleteItemOnListPageBy,
@@ -243,70 +242,71 @@ const subscriber = {
     }
 }
 
-context('Subscriber details tests', () => {
+function createCFMappingEntries() {
+    apiLoginAsSuperuser().then(authHeader => {
+        apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+        apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+        apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+        apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+        apiRemoveSubscriberBy({ username: subscriber.username, authHeader }).then(() => {
+            apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                subscriber.subscriber_id = id
+                apiCreateCFSourceSet({ data: {...sourceset, subscriber_id: id}, authHeader }).then(({ id }) => {
+                    CFMapping.cfs[0].sourceset_id = id
+                    CFMapping.cfu[0].sourceset_id = id
+                    CFMapping.cfb[0].sourceset_id = id
+                    CFMapping.cfna[0].sourceset_id = id
+                    CFMapping.cft[0].sourceset_id = id
+                    CFMapping.cfr[0].sourceset_id = id
+                    CFMapping.cfo[0].sourceset_id = id
+                })
+                apiCreateCFTimeSet({ data: {...timesetAPI, subscriber_id: id}, authHeader }).then(({ id }) => {
+                    CFMapping.cfs[0].timeset_id = id
+                    CFMapping.cfu[0].timeset_id = id
+                    CFMapping.cfb[0].timeset_id = id
+                    CFMapping.cfna[0].timeset_id = id
+                    CFMapping.cft[0].timeset_id = id
+                    CFMapping.cfr[0].timeset_id = id
+                    CFMapping.cfo[0].timeset_id = id
+                })
+                apiCreateCFBnumberSet({ data: {...bnumberset, subscriber_id: id}, authHeader }).then(({ id }) => {
+                    CFMapping.cfs[0].bnumberset_id = id
+                    CFMapping.cfu[0].bnumberset_id = id
+                    CFMapping.cfb[0].bnumberset_id = id
+                    CFMapping.cfna[0].bnumberset_id = id
+                    CFMapping.cft[0].bnumberset_id = id
+                    CFMapping.cfr[0].bnumberset_id = id
+                    CFMapping.cfo[0].bnumberset_id = id
+                })
+                apiCreateCFDestinationSet({ data: {...destinationset, subscriber_id: id}, authHeader }).then(({ id }) => {
+                    CFMapping.cfs[0].destinationset_id = id
+                    CFMapping.cfu[0].destinationset_id = id
+                    CFMapping.cfb[0].destinationset_id = id
+                    CFMapping.cfna[0].destinationset_id = id
+                    CFMapping.cft[0].destinationset_id = id
+                    CFMapping.cfr[0].destinationset_id = id
+                    CFMapping.cfo[0].destinationset_id = id
+                })
+                apiPutCFMappingByID({ id: subscriber.subscriber_id, data: CFMapping, authHeader})
+            })
+        })
+    })
+}
+
+context('Subscriber Call Forwarding tests', () => {
     before(() => {
         Cypress.log({ displayName: 'API URL', message: ngcpConfig.apiHost })
         apiLoginAsSuperuser().then(authHeader => {
             Cypress.log({ displayName: 'INIT', message: 'Preparing environment...'})
             cy.log('Preparing environment...')
-            apiRemoveSubscriberBy({ name: subscriber.username, authHeader })
-            apiRemoveCustomerBy({ name: customer.external_id, authHeader })
-            apiRemoveDomainBy({ name: domain.domain, authHeader })
+            apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
+            apiRemoveDomainBy({ domain: domain.domain, authHeader })
             cy.log('Data clean up pre-tests completed')
+
             apiCreateDomain({ data: domain, authHeader }).then(({ id }) => domain.id = id )
             apiCreateCustomer({ data: customer, authHeader }).then(({ id }) => {
                 subscriber.customer_id = id
-            })
-        })
-    })
-
-    beforeEach(() => {
-        apiLoginAsSuperuser().then(authHeader => {
-            apiRemoveSubscriberBy({ name: subscriber.username, authHeader }).then(() => {
-                apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
-                    subscriber.subscriber_id = id
-                    apiCreateCFSourceSet({ data: {...sourceset, subscriber_id: id}, authHeader }).then(({ id }) => {
-                        CFMapping.cfs[0].sourceset_id = id
-                        CFMapping.cfu[0].sourceset_id = id
-                        CFMapping.cfb[0].sourceset_id = id
-                        CFMapping.cfna[0].sourceset_id = id
-                        CFMapping.cft[0].sourceset_id = id
-                        CFMapping.cfr[0].sourceset_id = id
-                        CFMapping.cfo[0].sourceset_id = id
-                    })
-                    apiCreateCFTimeSet({ data: {...timesetAPI, subscriber_id: id}, authHeader }).then(({ id }) => {
-                        CFMapping.cfs[0].timeset_id = id
-                        CFMapping.cfu[0].timeset_id = id
-                        CFMapping.cfb[0].timeset_id = id
-                        CFMapping.cfna[0].timeset_id = id
-                        CFMapping.cft[0].timeset_id = id
-                        CFMapping.cfr[0].timeset_id = id
-                        CFMapping.cfo[0].timeset_id = id
-                    })
-                    apiCreateCFBnumberSet({ data: {...bnumberset, subscriber_id: id}, authHeader }).then(({ id }) => {
-                        CFMapping.cfs[0].bnumberset_id = id
-                        CFMapping.cfu[0].bnumberset_id = id
-                        CFMapping.cfb[0].bnumberset_id = id
-                        CFMapping.cfna[0].bnumberset_id = id
-                        CFMapping.cft[0].bnumberset_id = id
-                        CFMapping.cfr[0].bnumberset_id = id
-                        CFMapping.cfo[0].bnumberset_id = id
-                    })
-                    apiCreateCFDestinationSet({ data: {...destinationset, subscriber_id: id}, authHeader }).then(({ id }) => {
-                        CFMapping.cfs[0].destinationset_id = id
-                        CFMapping.cfu[0].destinationset_id = id
-                        CFMapping.cfb[0].destinationset_id = id
-                        CFMapping.cfna[0].destinationset_id = id
-                        CFMapping.cft[0].destinationset_id = id
-                        CFMapping.cfr[0].destinationset_id = id
-                        CFMapping.cfo[0].destinationset_id = id
-                    })
-                    if(Cypress.currentTest.title == 'Add all elements to cfb' || Cypress.currentTest.title == 'Add all elements to cft'){
-                        cy.log('Skipping CFMapping. This test requires empty call forwards')
-                    } else {
-                        apiPutCFMappingByID({ id: subscriber.subscriber_id, data: CFMapping, authHeader})
-                    }
-                })
             })
         })
     })
@@ -315,27 +315,23 @@ context('Subscriber details tests', () => {
             Cypress.log({ displayName: 'END', message: 'Cleaning-up...' })
             cy.log('Data clean up...')
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveSubscriberBy({ name: subscriber.username, authHeader }).then(()=> {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader }).then(()=> {
                     apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
                     apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
-                    apiRemoveCustomerBy({ name: customer.external_id, authHeader })
-                    apiRemoveDomainBy({ name: domain.domain, authHeader })
+                    apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
+                    apiRemoveDomainBy({ domain: domain.domain, authHeader })
                 })
         })
     })
 
-    afterEach(() => {
-        apiLoginAsSuperuser().then(authHeader => {
-            apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
-            apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
-            apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
-            apiRemoveSubscriberBy({ name: subscriber.username, authHeader })
-        })
-    })
-
-    context('Subscriber call forward settings', () => {
+    context('Source Set tests', () => {
         it('Check if source set with empty values gets rejected', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -343,20 +339,29 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
+            cy.intercept({ method: 'GET', pathname: '**/api/cfsourcesets/' }).as('getCFSourceSetsPage')
             cy.get('div[data-cy="q-item-label"]').contains('SourceSet').click()
-            waitPageProgressAUI()
+
+            cy.wait('@getCFSourceSetsPage')
             cy.get('a[data-cy="aui-list-action--add"]').click()
             cy.get('[data-cy="aui-save-button"]').click()
             cy.get('label[data-cy="aui-sourceset-create-name"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
             cy.get('label[data-cy="aui-sourceset-create-source"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Create a source Set', () => {
+            // Setup: Create Subscriber, delete Source Set if exists
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader })
             })
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -364,9 +369,10 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
+            cy.intercept({ method: 'GET', pathname: '**/api/cfsourcesets/' }).as('getCFSourceSetsPage')
             cy.get('div[data-cy="q-item-label"]').contains('SourceSet').click()
-            waitPageProgressAUI()
+
+            cy.wait('@getCFSourceSetsPage')
             cy.get('a[data-cy="aui-list-action--add"]').click()
             cy.get('input[data-cy="aui-sourceset-create-name"]').type(sourceset.name)
             cy.get('button[data-cy="aui-sourceset-create-source-add"]').click()
@@ -377,10 +383,24 @@ context('Subscriber details tests', () => {
             cy.get('td[data-cy="q-td--name"] span').contains(sourceset.name).should('be.visible')
             cy.get('td[data-cy="q-td--sources"] span').contains(sourceset.sources[0].source).should('be.visible')
             cy.get('td[data-cy="q-td--sources"] span').contains(sourceset.sources[1].source).should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Edit a source Set', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and Source Set
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                    apiCreateCFSourceSet({ data: {...sourceset, subscriber_id: id}, authHeader })
+                })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -388,9 +408,10 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
+            cy.intercept({ method: 'GET', pathname: '**/api/cfsourcesets/' }).as('getCFSourceSetsPage')
             cy.get('div[data-cy="q-item-label"]').contains('SourceSet').click()
-            waitPageProgressAUI()
+
+            cy.wait('@getCFSourceSetsPage')
             cy.get('div[class="aui-data-table"] .q-checkbox').click()
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetailsCallForwardingSourceSetEdit"]').click()
@@ -400,28 +421,24 @@ context('Subscriber details tests', () => {
             cy.get('[data-cy="aui-close-button"]').click()
             cy.get('td[data-cy="q-td--name"] span').contains(sourceset.name).should('be.visible')
             cy.get('td[data-cy="q-td--sources"] span').contains('testing').should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Delete a source Set', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-            cy.navigateMainMenu('settings / subscriber')
-            cy.locationShouldBe('#/subscriber')
-            searchInDataTable(subscriber.username)
-            cy.get('div[class="aui-data-table"] .q-checkbox').click()
-            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
-            cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
-            cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
-            cy.get('div[data-cy="q-item-label"]').contains('SourceSet').click()
-            waitPageProgressAUI()
-            deleteItemOnListPageBy()
-        })
-
-        it('Check if timeset with empty values gets rejected', () => {
+            // Setup: Create Subscriber and Source Set
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                    apiCreateCFSourceSet({ data: {...sourceset, subscriber_id: id}, authHeader })
+                })
             })
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -429,20 +446,58 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
+            cy.intercept({ method: 'GET', pathname: '**/api/cfsourcesets/' }).as('getCFSourceSetsPage')
+            cy.get('div[data-cy="q-item-label"]').contains('SourceSet').click()
+
+            cy.wait('@getCFSourceSetsPage')
+            deleteItemOnListPageBy()
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
+        })
+    })
+
+    context('Time Set tests', () => {
+        it('Check if timeset with empty values gets rejected', () => {
+            // Setup: Create Subscriber
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / subscriber')
+            cy.locationShouldBe('#/subscriber')
+            searchInDataTable(subscriber.username)
+            cy.get('div[class="aui-data-table"] .q-checkbox').click()
+            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
+            cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
+            cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
+            cy.intercept({ method: 'GET', pathname: '**/api/cftimesets/' }).as('getCFTimeSetsPage')
             cy.get('div[data-cy="aui-detail-page-menu"] div').contains('Time Set').click()
-            waitPageProgressAUI()
+
+            cy.wait('@getCFTimeSetsPage')
             cy.get('a[data-cy="aui-list-action--add"]').click()
             cy.get('[data-cy="aui-save-button"]').click()
             cy.get('label[data-cy="aui-create-timeset-name"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
             cy.get('div[class="error-message"]').contains('Period is required to be filled').should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Create a timeset', () => {
+            // Setup: Create Subscriber, delete Time Set if exists
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader })
             })
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -450,9 +505,10 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
+            cy.intercept({ method: 'GET', pathname: '**/api/cftimesets/' }).as('getCFTimeSetsPage')
             cy.get('div[data-cy="aui-detail-page-menu"] div').contains('Time Set').click()
-            waitPageProgressAUI()
+
+            cy.wait('@getCFTimeSetsPage')
             cy.get('a[data-cy="aui-list-action--add"]').click()
             cy.get('input[data-cy="aui-create-timeset-name"]').type(timeset.name)
             cy.qSelect({ dataCy: 'aui-create-timeset-year', itemContains: timeset.times[0].year })
@@ -469,10 +525,24 @@ context('Subscriber details tests', () => {
             cy.get('div[role="alert"]').should('have.class', 'bg-positive')
             cy.get('td[data-cy="q-td--name"] span').contains(timeset.name).should('be.visible')
             cy.get('td[data-cy="q-td--times"] span').contains('{ "hour": "8-9", "mday": "10-20", "minute": null, "month": "4-12", "wday": "2-5", "year": "2020-2020" }').should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Edit a timeset', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and Time Set
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                    apiCreateCFTimeSet({ data: {...timesetAPI, subscriber_id: id}, authHeader })
+                })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -480,9 +550,10 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
+            cy.intercept({ method: 'GET', pathname: '**/api/cftimesets/' }).as('getCFTimeSetsPage')
             cy.get('div[data-cy="aui-detail-page-menu"] div').contains('Time Set').click()
-            waitPageProgressAUI()
+
+            cy.wait('@getCFTimeSetsPage')
             cy.get('div[class="aui-data-table"] .q-checkbox').click()
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetailsCallForwardingTimeSetEdit"]').click()
@@ -492,10 +563,24 @@ context('Subscriber details tests', () => {
             cy.get('[data-cy="aui-close-button"]').click()
             cy.get('td[data-cy="q-td--name"] span').contains(timesetAPI.name).should('be.visible')
             cy.get('td[data-cy="q-td--times"] span').contains('{ "hour": "8-9", "mday": "20-31", "minute": "0-0", "month": "4-12", "wday": "1-4", "year": "2020-2021" }').should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Delete a timeset', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and Time Set
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                    apiCreateCFTimeSet({ data: {...timesetAPI, subscriber_id: id}, authHeader })
+                })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -503,14 +588,28 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
+            cy.intercept({ method: 'GET', pathname: '**/api/cftimesets/' }).as('getCFTimeSetsPage')
             cy.get('div[data-cy="aui-detail-page-menu"] div').contains('Time Set').click()
-            waitPageProgressAUI()
-            deleteItemOnListPageBy()
-        })
 
+            cy.wait('@getCFTimeSetsPage')
+            deleteItemOnListPageBy()
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
+        })
+    })
+
+    context('Bnumber Set tests', () => {
         it('Check if Bnumber set with empty values gets rejected', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -518,20 +617,26 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('BNumberSet').click()
-            waitPageProgressAUI()
             cy.get('a[data-cy="aui-list-action--add"]').click()
             cy.get('[data-cy="aui-save-button"]').click()
             cy.get('label[data-cy="aui-create-bnumber-name"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
             cy.get('label[data-cy="aui-create-bnumber-number"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Create a Bnumber set', () => {
+            // Setup: Create Subscriber, delete Bnumber Set if exists
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader })
             })
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -539,9 +644,7 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('BNumberSet').click()
-            waitPageProgressAUI()
             cy.get('a[data-cy="aui-list-action--add"]').click()
             cy.get('input[data-cy="aui-create-bnumber-name"]').type(bnumberset.name)
             cy.get('button[data-cy="aui-create-bnumber-add"]').click()
@@ -552,10 +655,24 @@ context('Subscriber details tests', () => {
             cy.get('td[data-cy="q-td--name"] span').contains(bnumberset.name).should('be.visible')
             cy.get('td[data-cy="q-td--bnumbers"] span').contains(bnumberset.bnumbers[0].bnumber).should('be.visible')
             cy.get('td[data-cy="q-td--bnumbers"] span').contains(bnumberset.bnumbers[1].bnumber).should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Edit a Bnumber set', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and Bnumber Set
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                    apiCreateCFBnumberSet({ data: {...bnumberset, subscriber_id: id}, authHeader })
+                })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -563,9 +680,7 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('BNumberSet').click()
-            waitPageProgressAUI()
             cy.get('div[class="aui-data-table"] .q-checkbox').click()
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetailsCallForwardingBNumberSetEdit"]').click()
@@ -575,10 +690,24 @@ context('Subscriber details tests', () => {
             cy.get('[data-cy="aui-close-button"]').click()
             cy.get('td[data-cy="q-td--name"] span').contains(bnumberset.name).should('be.visible')
             cy.get('td[data-cy="q-td--bnumbers"] span').contains('testing').should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Delete a Bnumber set', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and Bnumber Set
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                    apiCreateCFBnumberSet({ data: {...bnumberset, subscriber_id: id}, authHeader })
+                })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -586,14 +715,25 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('BNumberSet').click()
-            waitPageProgressAUI()
             deleteItemOnListPageBy()
-        })
 
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
+        })
+    })
+
+    context('Destination Set tests', () => {
         it('Check if destinationset with empty values gets rejected', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -601,20 +741,27 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('DestinationSet').click()
-            waitPageProgressAUI()
             cy.get('a[data-cy="aui-list-action--add"]').click()
             cy.get('[data-cy="aui-save-button"]').click()
             cy.get('label[data-cy="aui-create-destination-name"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
             cy.get('label[data-cy="aui-create-destination-number"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader })
+            })
         })
 
         it('Create a destinationset', () => {
+            // Setup: Create Subscriber, delete Destination Set if exists
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader })
             })
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -622,9 +769,7 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('DestinationSet').click()
-            waitPageProgressAUI()
             cy.get('a[data-cy="aui-list-action--add"]').click()
             cy.get('input[data-cy="aui-create-destination-name"]').type(destinationset.name)
             cy.get('button[data-cy="aui-create-destination-add"]').click()
@@ -638,10 +783,24 @@ context('Subscriber details tests', () => {
             cy.get('td[data-cy="q-td--name"] span').contains(destinationset.name).should('be.visible')
             cy.get('td[data-cy="q-td--destinations"] span').contains(destinationset.destinations[0].simple_destination).should('be.visible')
             cy.get('td[data-cy="q-td--destinations"] span').contains(destinationset.destinations[1].simple_destination).should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Edit a destinationset', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and Destination Set
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                    apiCreateCFDestinationSet({ data: {...destinationset, subscriber_id: id}, authHeader })
+                })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -649,9 +808,7 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('DestinationSet').click()
-            waitPageProgressAUI()
             cy.get('div[class="aui-data-table"] .q-checkbox').click()
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetailsCallForwardingDestinationSetEdit"]').click()
@@ -661,10 +818,24 @@ context('Subscriber details tests', () => {
             cy.get('[data-cy="aui-close-button"]').click()
             cy.get('td[data-cy="q-td--name"] span').contains(destinationset.name).should('be.visible')
             cy.get('td[data-cy="q-td--destinations"] span').contains('testing').should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Delete a destinationset', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and Destination Set
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                    apiCreateCFDestinationSet({ data: {...destinationset, subscriber_id: id}, authHeader })
+                })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -672,14 +843,31 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('DestinationSet').click()
-            waitPageProgressAUI()
             deleteItemOnListPageBy()
-        })
 
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
+        })
+    })
+
+    context('Call Forward "Busy" tests', () => {
         it('Add all elements to cfb', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and all CF Types
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader }).then(() => {
+                    apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                        apiCreateCFSourceSet({ data: {...sourceset, subscriber_id: id}, authHeader })
+                        apiCreateCFTimeSet({ data: {...timesetAPI, subscriber_id: id}, authHeader })
+                        apiCreateCFBnumberSet({ data: {...bnumberset, subscriber_id: id}, authHeader })
+                        apiCreateCFDestinationSet({ data: {...destinationset, subscriber_id: id}, authHeader })
+                    })
+                })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -687,26 +875,33 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('Busy').click()
-            waitPageProgressAUI()
             cy.auiSelectLazySelect({ dataCy: 'aui-cfbusy-destinationset-destination', filter: destinationset.name, itemContains: destinationset.name })
             cy.auiSelectLazySelect({ dataCy: 'aui-cfbusy-timeset-time', filter: timeset.name, itemContains: timeset.name })
             cy.auiSelectLazySelect({ dataCy: 'aui-cfbusy-sourceset-source', filter: sourceset.name, itemContains: sourceset.name })
             cy.auiSelectLazySelect({ dataCy: 'aui-cfbusy-bnumber', filter: bnumberset.name, itemContains: bnumberset.name })
             cy.get('[data-cy="aui-save-button"]').click()
-            waitPageProgressAUI()
             cy.get('div[role="alert"]').should('have.class', 'bg-positive')
             cy.reload()
-            waitPageProgressAUI()
             cy.get('label[data-cy="aui-cfbusy-destinationset-destination"] span').contains(destinationset.name).should('be.visible')
             cy.get('label[data-cy="aui-cfbusy-timeset-time"] span').contains(timeset.name).should('be.visible')
             cy.get('label[data-cy="aui-cfbusy-sourceset-source"] span').contains(sourceset.name).should('be.visible')
             cy.get('label[data-cy="aui-cfbusy-bnumber"] span').contains(bnumberset.name).should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
-        it('Add all elements to cft', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+        it('Check if popup appears when clicking "add" button inside cfb', () => {
+            // Setup: Create Subscriber and all CF Types, add Mapping to Subscriber
+            createCFMappingEntries()
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -714,52 +909,31 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
-            cy.get('div[data-cy="q-item-label"]').contains('Timeout').click()
-            waitPageProgressAUI()
-            cy.get('input[data-cy="aui-cftimeout-ringtimeout"]').clear().type(10)
-            cy.auiSelectLazySelect({ dataCy: 'aui-cftimeout-destinationset-destination', filter: destinationset.name, itemContains: destinationset.name })
-            cy.auiSelectLazySelect({ dataCy: 'aui-cftimeout-timeset-time', filter: timeset.name, itemContains: timeset.name })
-            cy.auiSelectLazySelect({ dataCy: 'aui-cftimeout-sourceset-source', filter: sourceset.name, itemContains: sourceset.name })
-            cy.auiSelectLazySelect({ dataCy: 'aui-cftimeout-bnumber', filter: bnumberset.name, itemContains: bnumberset.name })
-            cy.get('[data-cy="aui-save-button"]').click()
-            waitPageProgressAUI()
-            cy.get('div[role="alert"]').should('have.class', 'bg-positive')
-            cy.reload()
-            waitPageProgressAUI()
-            cy.get('input[data-cy="aui-cftimeout-ringtimeout"][value="10"]').should('be.visible')
-            cy.get('label[data-cy="aui-cftimeout-destinationset-destination"] span').contains(destinationset.name).should('be.visible')
-            cy.get('label[data-cy="aui-cftimeout-timeset-time"] span').contains(timeset.name).should('be.visible')
-            cy.get('label[data-cy="aui-cftimeout-sourceset-source"] span').contains(sourceset.name).should('be.visible')
-            cy.get('label[data-cy="aui-cftimeout-bnumber"] span').contains(bnumberset.name).should('be.visible')
-        })
-
-        it('Check if popup appears when clicking "add" button inside cfb', () =>{
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-            cy.navigateMainMenu('settings / subscriber')
-            cy.locationShouldBe('#/subscriber')
-            searchInDataTable(subscriber.username)
-            cy.get('div[class="aui-data-table"] .q-checkbox').click()
-            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
-            cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
-            cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('Busy').click()
-            waitPageProgressAUI()
             cy.get('label[data-cy="aui-cfbusy-bnumber"]').find('i[aria-label="Clear"]').click()
             cy.get('label[data-cy="aui-cfbusy-sourceset-source"]').find('i[aria-label="Clear"]').click()
             cy.get('label[data-cy="aui-cfbusy-destinationset-destination"] button:first').click()
             cy.get('button[data-cy="btn-confirm"]').click()
             cy.get('button[data-cy="aui-close-button"]').click()
-            waitPageProgressAUI()
             cy.get('label[data-cy="aui-cfbusy-destinationset-destination"] span').contains(destinationset.name).should('be.visible')
             cy.get('label[data-cy="aui-cfbusy-timeset-time"] span').contains(timeset.name).should('be.visible')
             cy.get('label[data-cy="aui-cfbusy-sourceset-source"] span').contains(sourceset.name).should('be.visible')
             cy.get('label[data-cy="aui-cfbusy-bnumber"] span').contains(bnumberset.name).should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Edit cfb', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and all CF Types, add Mapping to Subscriber
+            createCFMappingEntries()
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -767,24 +941,31 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('Busy').click()
-            waitPageProgressAUI()
             cy.get('label[data-cy="aui-cfbusy-timeset-time"]').find('i[aria-label="Clear"]').click()
             cy.get('label[data-cy="aui-cfbusy-sourceset-source"]').find('i[aria-label="Clear"]').click()
             cy.get('[data-cy="aui-save-button"]').click()
-            waitPageProgressAUI()
             cy.get('div[role="alert"]').should('have.class', 'bg-positive')
             cy.reload()
-            waitPageProgressAUI()
             cy.get('label[data-cy="aui-cfbusy-destinationset-destination"] span').contains(destinationset.name).should('be.visible')
             cy.get('label[data-cy="aui-cfbusy-timeset-time"] span').contains(timeset.name).should('not.exist')
             cy.get('label[data-cy="aui-cfbusy-sourceset-source"] span').contains(sourceset.name).should('not.exist')
             cy.get('label[data-cy="aui-cfbusy-bnumber"] span').contains(bnumberset.name).should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Edit cfb via summary menu', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and all CF Types, add Mapping to Subscriber
+            createCFMappingEntries()
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -792,50 +973,30 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('td[data-cy="q-td--more-menu-left"]').eq(1).click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetailsCallForwardingBusyEdit').click()
-            waitPageProgressAUI()
             cy.get('label[data-cy="aui-cfbusy-bnumber"]').find('i[aria-label="Clear"]').click()
             cy.get('label[data-cy="aui-cfbusy-sourceset-source"]').find('i[aria-label="Clear"]').click()
             cy.get('[data-cy="aui-save-button"]').click()
-            waitPageProgressAUI()
             cy.get('div[role="alert"]').should('have.class', 'bg-positive')
             cy.get('button[data-cy="aui-close-button"]').click()
-            waitPageProgressAUI()
             cy.get('td[data-cy="q-td--mappings"] span').eq(7).contains('null').should('exist')
             cy.get('td[data-cy="q-td--mappings"] span').eq(8).contains('null').should('exist')
-        })
 
-        it('Edit cft', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-            cy.navigateMainMenu('settings / subscriber')
-            cy.locationShouldBe('#/subscriber')
-            searchInDataTable(subscriber.username)
-            cy.get('div[class="aui-data-table"] .q-checkbox').click()
-            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
-            cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
-            cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
-            cy.get('div[data-cy="q-item-label"]').contains('Timeout').click()
-            waitPageProgressAUI()
-            cy.get('input[data-cy="aui-cftimeout-ringtimeout"]').clear().type(20)
-            cy.get('label[data-cy="aui-cftimeout-timeset-time"]').find('i[aria-label="Clear"]').click()
-            cy.get('label[data-cy="aui-cftimeout-sourceset-source"]').find('i[aria-label="Clear"]').click()
-            cy.get('[data-cy="aui-save-button"]').click()
-            waitPageProgressAUI()
-            cy.get('div[role="alert"]').should('have.class', 'bg-positive')
-            cy.reload()
-            waitPageProgressAUI()
-            cy.get('input[data-cy="aui-cftimeout-ringtimeout"][value="20"]').should('be.visible')
-            cy.get('label[data-cy="aui-cftimeout-destinationset-destination"] span').contains(destinationset.name).should('be.visible')
-            cy.get('label[data-cy="aui-cftimeout-timeset-time"] span').contains(timeset.name).should('not.exist')
-            cy.get('label[data-cy="aui-cftimeout-sourceset-source"] span').contains(sourceset.name).should('not.exist')
-            cy.get('label[data-cy="aui-cftimeout-bnumber"] span').contains(bnumberset.name).should('be.visible')
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Delete cfb', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and all CF Types, add Mapping to Subscriber
+            createCFMappingEntries()
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -843,23 +1004,30 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('Busy').click()
-            waitPageProgressAUI()
             cy.get('button[data-cy="aui-cfbusy-delete"]').click()
             cy.get('[data-cy="aui-save-button"]').click()
-            waitPageProgressAUI()
             cy.get('div[role="alert"]').should('have.class', 'bg-positive')
             cy.reload()
-            waitPageProgressAUI()
             cy.get('label[data-cy="aui-cfbusy-destinationset-destination"] span').contains(destinationset.name).should('not.exist')
             cy.get('label[data-cy="aui-cfbusy-timeset-time"] span').contains(timeset.name).should('not.exist')
             cy.get('label[data-cy="aui-cfbusy-sourceset-source"] span').contains(sourceset.name).should('not.exist')
             cy.get('label[data-cy="aui-cfbusy-bnumber"] span').contains(bnumberset.name).should('not.exist')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
 
         it('Delete cfb via summary menu', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Setup: Create Subscriber and all CF Types, add Mapping to Subscriber
+            createCFMappingEntries()
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -867,7 +1035,6 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('td[data-cy="q-td--more-menu-left"]').eq(1).click()
             cy.get('div[data-cy="aui-data-table-row-menu--delete"]').click()
             cy.get('button[data-cy="btn-confirm"]').click()
@@ -875,10 +1042,32 @@ context('Subscriber details tests', () => {
             cy.get('td[data-cy="q-td--mappings"] span').eq(7).contains('[]').should('exist')
             cy.get('td[data-cy="q-td--mappings"] span').eq(8).contains('[]').should('exist')
             cy.get('td[data-cy="q-td--mappings"] span').eq(9).contains('[]').should('exist')
-        })
 
-        it('Delete cft', () => {
-            cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
+        })
+    })
+
+    context('Call Forward "Timeout" tests', () => {
+        it('Add all elements to cft', () => {
+            // Setup: Create Subscriber and all CF Types
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader }).then(() => {
+                    apiCreateSubscriber({ data: subscriber, authHeader }).then(({ id }) => {
+                        apiCreateCFSourceSet({ data: {...sourceset, subscriber_id: id}, authHeader })
+                        apiCreateCFTimeSet({ data: {...timesetAPI, subscriber_id: id}, authHeader })
+                        apiCreateCFBnumberSet({ data: {...bnumberset, subscriber_id: id}, authHeader })
+                        apiCreateCFDestinationSet({ data: {...destinationset, subscriber_id: id}, authHeader })
+                    })
+                })
+            })
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / subscriber')
             cy.locationShouldBe('#/subscriber')
             searchInDataTable(subscriber.username)
@@ -886,20 +1075,95 @@ context('Subscriber details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
-            waitPageProgressAUI()
             cy.get('div[data-cy="q-item-label"]').contains('Timeout').click()
-            waitPageProgressAUI()
-            cy.get('button[data-cy="aui-cftimeout-delete"]').click()
+            cy.get('input[data-cy="aui-cftimeout-ringtimeout"]').clear().type(10)
+            cy.auiSelectLazySelect({ dataCy: 'aui-cftimeout-destinationset-destination', filter: destinationset.name, itemContains: destinationset.name })
+            cy.auiSelectLazySelect({ dataCy: 'aui-cftimeout-timeset-time', filter: timeset.name, itemContains: timeset.name })
+            cy.auiSelectLazySelect({ dataCy: 'aui-cftimeout-sourceset-source', filter: sourceset.name, itemContains: sourceset.name })
+            cy.auiSelectLazySelect({ dataCy: 'aui-cftimeout-bnumber', filter: bnumberset.name, itemContains: bnumberset.name })
             cy.get('[data-cy="aui-save-button"]').click()
-            waitPageProgressAUI()
             cy.get('div[role="alert"]').should('have.class', 'bg-positive')
             cy.reload()
-            waitPageProgressAUI()
+            cy.get('input[data-cy="aui-cftimeout-ringtimeout"][value="10"]').should('be.visible')
+            cy.get('label[data-cy="aui-cftimeout-destinationset-destination"] span').contains(destinationset.name).should('be.visible')
+            cy.get('label[data-cy="aui-cftimeout-timeset-time"] span').contains(timeset.name).should('be.visible')
+            cy.get('label[data-cy="aui-cftimeout-sourceset-source"] span').contains(sourceset.name).should('be.visible')
+            cy.get('label[data-cy="aui-cftimeout-bnumber"] span').contains(bnumberset.name).should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
+        })
+
+        it('Edit cft', () => {
+            // Setup: Create Subscriber and all CF Types, add Mapping to Subscriber
+            createCFMappingEntries()
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / subscriber')
+            cy.locationShouldBe('#/subscriber')
+            searchInDataTable(subscriber.username)
+            cy.get('div[class="aui-data-table"] .q-checkbox').click()
+            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
+            cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
+            cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
+            cy.get('div[data-cy="q-item-label"]').contains('Timeout').click()
+            cy.get('input[data-cy="aui-cftimeout-ringtimeout"]').clear().type(20)
+            cy.get('label[data-cy="aui-cftimeout-timeset-time"]').find('i[aria-label="Clear"]').click()
+            cy.get('label[data-cy="aui-cftimeout-sourceset-source"]').find('i[aria-label="Clear"]').click()
+            cy.get('[data-cy="aui-save-button"]').click()
+            cy.get('div[role="alert"]').should('have.class', 'bg-positive')
+            cy.reload()
+            cy.get('input[data-cy="aui-cftimeout-ringtimeout"][value="20"]').should('be.visible')
+            cy.get('label[data-cy="aui-cftimeout-destinationset-destination"] span').contains(destinationset.name).should('be.visible')
+            cy.get('label[data-cy="aui-cftimeout-timeset-time"] span').contains(timeset.name).should('not.exist')
+            cy.get('label[data-cy="aui-cftimeout-sourceset-source"] span').contains(sourceset.name).should('not.exist')
+            cy.get('label[data-cy="aui-cftimeout-bnumber"] span').contains(bnumberset.name).should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
+        })
+
+        it('Delete cft', () => {
+            // Setup: Create Subscriber and all CF Types, add Mapping to Subscriber
+            createCFMappingEntries()
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / subscriber')
+            cy.locationShouldBe('#/subscriber')
+            searchInDataTable(subscriber.username)
+            cy.get('div[class="aui-data-table"] .q-checkbox').click()
+            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
+            cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
+            cy.get('div[data-cy="aui-detail-page-menu"]').contains('Call Forwarding').click()
+            cy.get('div[data-cy="q-item-label"]').contains('Timeout').click()
+            cy.get('button[data-cy="aui-cftimeout-delete"]').click()
+            cy.get('[data-cy="aui-save-button"]').click()
+            cy.get('div[role="alert"]').should('have.class', 'bg-positive')
+            cy.reload()
             cy.get('input[data-cy="aui-cftimeout-ringtimeout"][value="15"]').should('be.visible')
             cy.get('label[data-cy="aui-cftimeout-destinationset-destination"] span').contains(destinationset.name).should('not.exist')
             cy.get('label[data-cy="aui-cftimeout-timeset-time"] span').contains(timeset.name).should('not.exist')
             cy.get('label[data-cy="aui-cftimeout-sourceset-source"] span').contains(sourceset.name).should('not.exist')
             cy.get('label[data-cy="aui-cftimeout-bnumber"] span').contains(bnumberset.name).should('not.exist')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveCFBnumberSetBy({ name: bnumberset.name, authHeader })
+                apiRemoveCFTimeSetBy({ name: timesetAPI.name, authHeader })
+                apiRemoveCFSourceSetBy({ name: sourceset.name, authHeader })
+                apiRemoveCFDestinationSetBy({ name: destinationset.name, authHeader })
+                apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            })
         })
     })
 })
