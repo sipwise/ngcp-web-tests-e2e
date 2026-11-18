@@ -1,0 +1,505 @@
+/// <reference types="cypress" />
+
+import {
+    apiLoginAsSuperuser,
+    apiCreateCustomer,
+    apiCreateDomain,
+    apiCreateSubscriber,
+    apiRemoveDomainBy,
+    apiRemoveCustomerBy,
+    apiRemoveSubscriberBy,
+    getRandomNum
+} from '../../../support/e2e'
+
+let iscloudpbx = false
+const ngcpConfig = Cypress.config('ngcpConfig')
+
+const domain = {
+    domain: 'domainSubscriberRoles',
+    reseller_id: 1
+}
+
+const subscriber = {
+    username: 'subscriberRoles',
+    webusername: 'subscriberRoles',
+    email: 'subscriberRoles@test.com',
+    external_id: 'subscriberRoles',
+    password: 'sub' + getRandomNum() + 'pass',
+    webpassword: 'sub' + getRandomNum() + 'pass',
+    domain: domain.domain,
+    customer_id: 0,
+    subscriber_id: 0,
+    primary_number: {
+        sn: 17,
+        ac: 23,
+        cc: 5555
+    },
+}
+
+const admin_subscriber = {
+    username: 'admin_subscriberRoles',
+    webusername: 'admin_subscriberRoles',
+    email: 'admin_subscriberRoles@test.com',
+    external_id: 'admin_subscriberRoles',
+    password: 'sub' + getRandomNum() + 'pass',
+    webpassword: 'sub' + getRandomNum() + 'pass',
+    administrative: true,
+    domain: domain.domain,
+    customer_id: 0,
+    subscriber_id: 0,
+    primary_number: {
+        sn: 17,
+        ac: 23,
+        cc: 6666
+    },
+}
+
+const pbx_subscriber_pilot = {
+    username: 'pbxsubscriberpilotRoles',
+    webusername: 'pbxsubscriberpilotRoles',
+    email: 'pbxsubscriberpilotRoles@test.com',
+    external_id: 'pbxsubscriberpilotRoles',
+    password: 'sub' + getRandomNum() + 'pass',
+    webpassword: 'sub' + getRandomNum() + 'pass',
+    domain: domain.domain,
+    customer_id: 0,
+    subscriber_id: 0,
+    is_pbx_pilot: true,
+    primary_number: {
+        sn: 17,
+        ac: 23,
+        cc: 7378
+    },
+}
+
+const pbx_subscriber = {
+    username: 'pbxsubscriberRoles',
+    webusername: 'pbxsubscriberRoles',
+    email: 'pbxsubscriberRoles@test.com',
+    external_id: 'pbxsubscriberRoles',
+    password: 'sub' + getRandomNum() + 'pass',
+    webpassword: 'sub' + getRandomNum() + 'pass',
+    domain: domain.domain,
+    customer_id: 0,
+    subscriber_id: 0,
+    is_pbx_pilot: false,
+    pbx_extension: '01'
+}
+
+const pbx_admin_subscriber = {
+    username: 'pbxadmin_subscriberRoles',
+    webusername: 'pbxadmin_subscriberRoles',
+    email: 'pbxadmin_subscriberRoles@test.com',
+    external_id: 'pbxadmin_subscriberRoles',
+    password: 'sub' + getRandomNum() + 'pass',
+    webpassword: 'sub' + getRandomNum() + 'pass',
+    administrative: true,
+    domain: domain.domain,
+    customer_id: 0,
+    subscriber_id: 0,
+    is_pbx_pilot: false,
+    pbx_extension: '02'
+}
+
+const customer = {
+    billing_profile_definition: 'id',
+    billing_profile_id: 1,
+    external_id: 'customerSubscriberRoles',
+    contact_id: 1,
+    status: 'active',
+    type: 'sipaccount'
+}
+
+const pbxcustomer = {
+    billing_profile_definition: 'id',
+    billing_profile_id: 1,
+    external_id: 'pbxCustomerSubscriberRoles',
+    contact_id: 1,
+    status: 'active',
+    type: 'pbxaccount'
+}
+
+const loginInfo = {
+    username: `${subscriber.webusername}@${subscriber.domain}`,
+    password: `${subscriber.webpassword}`
+}
+
+context('Subscriber Roles tests', () => {
+    before(() => {
+        Cypress.log({ displayName: 'API URL', message: ngcpConfig.apiHost })
+        apiLoginAsSuperuser().then(authHeader => {
+            Cypress.log({ displayName: 'INIT', message: 'Preparing environment...'})
+            apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            apiRemoveSubscriberBy({ username: admin_subscriber.username, authHeader })
+            apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
+            apiRemoveDomainBy({ domain: domain.domain, authHeader })
+            cy.log('Finished data cleanup')
+            apiCreateDomain({ data: domain, authHeader })
+            apiCreateCustomer({ data: customer, authHeader }).then(({ id }) => {
+                subscriber.customer_id = id
+                admin_subscriber.customer_id = id
+            })
+            cy.request({
+                method: 'GET',
+                url: `${ngcpConfig.apiHost}/api/platforminfo`,
+                ...authHeader
+            }).then(({ body }) => {
+                if (body.cloudpbx) {
+                    iscloudpbx = true
+                    apiRemoveSubscriberBy({ username: pbx_subscriber.username, authHeader })
+                    apiRemoveSubscriberBy({ username: pbx_admin_subscriber.username, authHeader })
+                    apiRemoveCustomerBy({ external_id: pbxcustomer.external_id, authHeader })
+                    apiCreateCustomer({ data: pbxcustomer, authHeader }).then(({ id }) => {
+                        pbx_subscriber_pilot.customer_id = id
+                        pbx_subscriber.customer_id = id
+                        pbx_admin_subscriber.customer_id = id
+                    })
+                } else {
+                    cy.log('Not a CloudPBX enabled instance, skipping "PBX Subscriber" tests...')
+                    iscloudpbx = false
+                }
+            })
+            cy.log('Finished data creation, start running tests...')
+        })
+    })
+
+    after(() => {
+        Cypress.log({ displayName: 'END', message: 'Starting cleanup...' })
+        apiLoginAsSuperuser().then(authHeader => {
+            if (iscloudpbx) {
+                apiRemoveSubscriberBy({ username: pbx_subscriber.username, authHeader })
+                apiRemoveSubscriberBy({ username: pbx_admin_subscriber.username, authHeader })
+                apiRemoveCustomerBy({ external_id: pbxcustomer.external_id, authHeader })
+            }
+            apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            apiRemoveSubscriberBy({ username: admin_subscriber.username, authHeader })
+            apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
+            apiRemoveDomainBy({ domain: domain.domain, authHeader })
+        })
+        cy.log('Cleanup complete!')
+    })
+
+    context('Test subscriber', () => {
+        before(() => {
+            apiLoginAsSuperuser().then(authHeader => {
+                apiCreateSubscriber({ data: subscriber, authHeader })
+            })
+            loginInfo.username = `${subscriber.webusername}@${domain.domain}`
+            loginInfo.password = `${subscriber.webpassword}`
+        })
+
+        after(() => {
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: subscriber.external_id, authHeader })
+            })
+        })
+
+        it('Login and check if subscriber cannot see pbx and admin pages, cannot see SIP password fields', () => {
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.get('button[data-cy="user-menu"]').click()
+            cy.get('a[data-cy="user-settings"]').click()
+
+            cy.get('div[data-cy="change-sip-password"]').should('not.exist')
+            cy.get('input[data-cy="sip-password-field"]').should('not.exist')
+            cy.get('div[data-cy="q-item-label"]').contains('PBX Statistics').should('not.exist')
+            cy.get('div[data-cy="q-item-label"]').contains('PBX Configuration').should('not.exist')
+            cy.get('div[data-cy="q-item-label"]').contains('Extension Settings').should('not.exist')
+        })
+
+        it('Check if subscriber can create/delete an object (speed dial)', () => {
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.get('div[data-cy="q-item-label"]').contains('Call Settings').click()
+            cy.get('a[href="#/user/speeddial"]').click()
+
+            cy.get('button[data-cy="csc-speeddial-add"]').click()
+            cy.get('[data-cy="csc-speeddial-slot"]').closest('.q-select').should('be.visible')
+            cy.qSelect({ dataCy: 'csc-speeddial-slot', itemContains: '*1' })
+            cy.get('input[data-cy="csc-speeddial-destination"]').type('testspeeddial')
+            cy.get('button[data-cy="csc-speeddial-save"]').click()
+
+            cy.get('button[data-cy="csc-speeddial-more"]:first').click()
+            cy.get('div[data-cy="csc-speeddial-remove"]').click()
+            cy.get('button[data-autofocus="true"]').contains('OK').click()
+
+            cy.get('div[data-cy="csc-speeddial-whendial"]').should('not.exist')
+        })
+    })
+
+    context('Test admin subscriber', () => {
+        before(() => {
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: admin_subscriber.external_id, authHeader })
+                loginInfo.username = `${admin_subscriber.webusername}@${domain.domain}`
+                loginInfo.password = `${admin_subscriber.webpassword}`
+            })
+        })
+
+        beforeEach(() => {
+            apiLoginAsSuperuser().then(authHeader => {
+                apiCreateSubscriber({ data: admin_subscriber, authHeader })
+            })
+        })
+
+        afterEach(() => {
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveSubscriberBy({ username: admin_subscriber.external_id, authHeader })
+            })
+        })
+
+        it('Login and check if admin subscriber cannot see pbx and admin pages, can see SIP password fields', () => {
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.get('button[data-cy="user-menu"]').click()
+            cy.get('a[data-cy="user-settings"]').click()
+
+            cy.get('div[data-cy="change-sip-password"]').should('be.visible')
+            cy.get('input[data-cy="sip-password-field"]').should('be.visible')
+            cy.get('div[data-cy="q-item-label"]').contains('PBX Statistics').should('not.exist')
+            cy.get('div[data-cy="q-item-label"]').contains('PBX Configuration').should('not.exist')
+            cy.get('div[data-cy="q-item-label"]').contains('Extension Settings').should('not.exist')
+        })
+
+        it('Change and copy SIP password', () => {
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.wrap(
+                Cypress.automation('remote:debugger:protocol', {
+                    command: 'Browser.grantPermissions',
+                    params: {
+                    permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'],
+                    origin: window.location.origin,
+                    },
+                }),
+            )
+            cy.get('button[data-cy="user-menu"]').click()
+            cy.get('a[data-cy="user-settings"]').click()
+
+            cy.get('div[data-cy="change-sip-password"]').click()
+            cy.get('div[data-cy="change-sip-password"]').find('input[aria-label="New SIP Password"]').type('testpassword')
+            cy.get('div[data-cy="change-sip-password"]').find('input[aria-label="New SIP Password confirm"]').type('testpassword')
+            cy.get('input[data-cy="sip-uri-field"]').click() //workaround for grey save button bug
+            cy.get('span').contains('Save').click()
+            cy.get('div[class="q-notification__message col"]').contains('Your SIP password has been changed successfully').should('exist')
+
+            cy.get('button[data-cy="sip-password-field-copy"]').focus().click()
+            cy.wait(500)
+            cy.window().then((win) => {
+                win.navigator.clipboard.readText().then((text) => {
+                expect(text).to.eq('testpassword')
+                })
+            })
+        })
+
+        it('Check if admin subscriber can create/delete an object (speed dial)', () => {
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.get('div[data-cy="q-item-label"]').contains('Call Settings').click()
+            cy.get('a[href="#/user/speeddial"]').click()
+
+            cy.get('button[data-cy="csc-speeddial-add"]').click()
+            cy.get('[data-cy="csc-speeddial-slot"]').closest('.q-select').should('be.visible')
+            cy.qSelect({ dataCy: 'csc-speeddial-slot', itemContains: '*2' })
+            cy.get('input[data-cy="csc-speeddial-destination"]').type('testspeeddial')
+            cy.get('button[data-cy="csc-speeddial-save"]').click()
+
+            cy.get('button[data-cy="csc-speeddial-more"]:first').click()
+            cy.get('div[data-cy="csc-speeddial-remove"]').click()
+            cy.get('button[data-autofocus="true"]').contains('OK').click()
+
+            cy.get('div[data-cy="csc-speeddial-whendial"]').should('not.exist')
+        })
+    })
+
+    context('Test pbx subscriber', () => {
+        before(() => {
+            if(iscloudpbx) {
+                apiLoginAsSuperuser().then(authHeader => {
+                    apiRemoveSubscriberBy({ username: pbx_subscriber.external_id, authHeader })
+                    apiRemoveSubscriberBy({ username: pbx_subscriber_pilot.external_id, authHeader })
+                    apiCreateSubscriber({ data: pbx_subscriber_pilot, authHeader })
+                    apiCreateSubscriber({ data: pbx_subscriber, authHeader })
+                })
+                loginInfo.username = `${pbx_subscriber.webusername}@${domain.domain}`
+                loginInfo.password = `${pbx_subscriber.webpassword}`
+            }
+        })
+
+        after(() => {
+            if(iscloudpbx) {
+                apiLoginAsSuperuser().then(authHeader => {
+                    apiRemoveSubscriberBy({ username: pbx_subscriber.external_id, authHeader })
+                    apiRemoveSubscriberBy({ username: pbx_subscriber_pilot.external_id, authHeader })
+                })
+            }
+
+        })
+
+        it('Login and check if pbx subscriber cannot see pbx, admin pages and SIP password fields, can see extension settings', function () {
+            if (!iscloudpbx) {
+                this.skip()
+            }
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.get('button[data-cy="user-menu"]').click()
+            cy.get('a[data-cy="user-settings"]').click()
+
+            cy.get('div[data-cy="change-sip-password"]').should('not.exist')
+            cy.get('input[data-cy="sip-password-field"]').should('not.exist')
+            cy.get('div[data-cy="q-item-label"]').contains('PBX Statistics').should('not.exist')
+            cy.get('div[data-cy="q-item-label"]').contains('PBX Configuration').should('not.exist')
+            cy.get('div[data-cy="q-item-label"]').contains('Extension Settings').should('be.visible')
+        })
+
+        it('Check if pbx subscriber can create/delete an object (speed dial)', function () {
+            if (!iscloudpbx) {
+                this.skip()
+            }
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.get('div[data-cy="q-item-label"]').contains('Call Settings').click()
+            cy.get('a[href="#/user/speeddial"]').click()
+
+            cy.get('button[data-cy="csc-speeddial-add"]').click()
+            cy.get('[data-cy="csc-speeddial-slot"]').closest('.q-select').should('be.visible')
+            cy.qSelect({ dataCy: 'csc-speeddial-slot', itemContains: '*3' })
+            cy.get('input[data-cy="csc-speeddial-destination"]').type('testspeeddial')
+            cy.get('button[data-cy="csc-speeddial-save"]').click()
+
+            cy.get('button[data-cy="csc-speeddial-more"]:first').click()
+            cy.get('div[data-cy="csc-speeddial-remove"]').click()
+            cy.get('button[data-autofocus="true"]').contains('OK').click()
+
+            cy.get('div[data-cy="csc-speeddial-whendial"]').should('not.exist')
+        })
+
+        it('Check if pbx subscriber can edit a pbx subscriber setting (call queue)', function () {
+            if (!iscloudpbx) {
+                this.skip()
+            }
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.get('div[data-cy="q-item-label"]').contains('Extension Settings').click()
+            cy.intercept({ method: 'GET', pathname: '**/api/subscriberpreferences/*' }).as('getCallQueuePage')
+            cy.get('a[href="#/user/extension-settings/call-queues"]').click()
+
+            cy.wait('@getCallQueuePage')
+            cy.get('div[data-cy="csc-call-queue-feature-switch"]').click()
+            cy.get('div[data-cy="csc-call-queue-feature-switch"][aria-checked="true"]').should('be.visible')
+        })
+    })
+
+    context('Test pbx admin subscriber', () => {
+        before(() => {
+            if(iscloudpbx){
+                apiLoginAsSuperuser().then(authHeader => {
+                    apiRemoveSubscriberBy({ username: pbx_admin_subscriber.external_id, authHeader })
+                    apiRemoveSubscriberBy({ username: pbx_subscriber_pilot.external_id, authHeader })
+                    apiCreateSubscriber({ data: pbx_subscriber_pilot, authHeader })
+                })
+                loginInfo.username = `${pbx_admin_subscriber.webusername}@${domain.domain}`
+                loginInfo.password = `${pbx_admin_subscriber.webpassword}`
+            }
+        })
+
+        beforeEach(() => {
+            if(iscloudpbx) {
+                apiLoginAsSuperuser().then(authHeader => {
+                    apiCreateSubscriber({ data: pbx_admin_subscriber, authHeader })
+                })
+            }
+        })
+
+        after(() => {
+            if(iscloudpbx) {
+                apiLoginAsSuperuser().then(authHeader => {
+                    apiRemoveSubscriberBy({ username: pbx_subscriber_pilot.external_id, authHeader })
+                })
+            }
+        })
+
+        afterEach(() => {
+            if(iscloudpbx) {
+                apiLoginAsSuperuser().then(authHeader => {
+                    apiRemoveSubscriberBy({ username: pbx_admin_subscriber.external_id, authHeader })
+                })
+            }
+        })
+
+        it('Login and check if pbx admin subscriber can see all pages', function () {
+            if (!iscloudpbx) {
+                this.skip()
+            }
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.get('button[data-cy="user-menu"]').click()
+            cy.get('a[data-cy="user-settings"]').click()
+
+            cy.get('div[data-cy="change-sip-password"]').should('be.visible')
+            cy.get('input[data-cy="sip-password-field"]').should('be.visible')
+            cy.get('div[data-cy="q-item-label"]').contains('PBX Statistics').should('be.visible')
+            cy.get('div[data-cy="q-item-label"]').contains('PBX Configuration').should('be.visible')
+            cy.get('div[data-cy="q-item-label"]').contains('Extension Settings').should('be.visible')
+        })
+
+        it('Change and copy SIP password', function () {
+            if (!iscloudpbx) {
+                this.skip()
+            }
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.wrap(
+                Cypress.automation('remote:debugger:protocol', {
+                    command: 'Browser.grantPermissions',
+                    params: {
+                    permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'],
+                    origin: window.location.origin,
+                    },
+                }),
+            )
+            cy.get('button[data-cy="user-menu"]').click()
+            cy.get('a[data-cy="user-settings"]').click()
+
+            cy.get('div[data-cy="change-sip-password"]').click()
+            cy.get('div[data-cy="change-sip-password"]').find('input[aria-label="New SIP Password"]').type('testpassword')
+            cy.get('div[data-cy="change-sip-password"]').find('input[aria-label="New SIP Password confirm"]').type('testpassword')
+            cy.get('input[data-cy="sip-uri-field"]').click() //workaround for grey save button bug
+            cy.get('span').contains('Save').click()
+            cy.get('div[class="q-notification__message col"]').contains('Your SIP password has been changed successfully').should('exist')
+
+            cy.get('button[data-cy="sip-password-field-copy"]').focus().click()
+            cy.wait(500)
+            cy.window().then((win) => {
+                win.navigator.clipboard.readText().then((text) => {
+                expect(text).to.eq('testpassword')
+                })
+            })
+        })
+
+        it('Check if pbx admin subscriber can create/delete an object (speed dial)', function () {
+            if (!iscloudpbx) {
+                this.skip()
+            }
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.get('div[data-cy="q-item-label"]').contains('Call Settings').click()
+            cy.get('a[href="#/user/speeddial"]').click()
+
+            cy.get('button[data-cy="csc-speeddial-add"]').click()
+            cy.get('[data-cy="csc-speeddial-slot"]').closest('.q-select').should('be.visible')
+            cy.qSelect({ dataCy: 'csc-speeddial-slot', itemContains: '*4' })
+            cy.get('input[data-cy="csc-speeddial-destination"]').type('testspeeddial')
+            cy.get('button[data-cy="csc-speeddial-save"]').click()
+
+            cy.get('button[data-cy="csc-speeddial-more"]:first').click()
+            cy.get('div[data-cy="csc-speeddial-remove"]').click()
+            cy.get('button[data-autofocus="true"]').contains('OK').click()
+
+            cy.get('div[data-cy="csc-speeddial-whendial"]').should('not.exist')
+        })
+
+        it('Check if pbx admin subscriber can edit a pbx subscriber setting (call queue)', function () {
+            if (!iscloudpbx) {
+                this.skip()
+            }
+            cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+            cy.get('div[data-cy="q-item-label"]').contains('Extension Settings').click()
+            cy.intercept({ method: 'GET', pathname: '**/api/subscriberpreferences/*' }).as('getCallQueuePage')
+            cy.get('a[href="#/user/extension-settings/call-queues"]').click()
+
+            cy.wait('@getCallQueuePage')
+            cy.get('div[data-cy="csc-call-queue-feature-switch"]').click()
+            cy.get('div[data-cy="csc-call-queue-feature-switch"][aria-checked="true"]').should('be.visible')
+        })
+    })
+})
