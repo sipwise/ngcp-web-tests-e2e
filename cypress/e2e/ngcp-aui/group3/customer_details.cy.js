@@ -302,6 +302,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / contact')
 
@@ -348,6 +349,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -381,6 +383,7 @@ context('Customer Details tests', () => {
         it('Use Top up Voucher and check log & balance', () => {
             // Setup: Create Customer, Contact and Billing Voucher
             apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveBillingVoucherByResellerId({ reseller_id: billingVoucher.reseller_id, authHeader, code: billingVoucher.code })
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
                 apiRemoveCustomerContactBy({ email: customerContact.email, authHeader })
                 apiCreateCustomerContact({ data: customerContact, authHeader }).then(({ id }) => {
@@ -389,6 +392,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -425,6 +429,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -467,6 +472,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -500,6 +506,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -553,6 +560,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -589,6 +597,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -628,6 +637,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -670,6 +680,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -695,6 +706,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping PBX group tests...')
                 this.skip()
             }
+
             // Setup: Create Customer and Contact
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
@@ -706,6 +718,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -732,6 +745,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping PBX group tests...')
                 this.skip()
             }
+
             // Setup: Create Customer and Contact, remove PBX Group if exists
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
@@ -744,9 +758,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
-            apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveSubscriberBy({ username: pbxGroup.username, authHeader})
-            })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -777,6 +789,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping PBX group tests...')
                 this.skip()
             }
+
             // Setup: Create Customer, Contact and PBX Group
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
@@ -790,6 +803,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -822,6 +836,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping PBX group tests...')
                 this.skip()
             }
+
             // Setup: Create Customer, Contact and PBX Group
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
@@ -835,6 +850,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -861,6 +877,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping PBX device tests...')
                 this.skip()
             }
+
             // Setup: Create Customer and Contact
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
@@ -869,6 +886,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -895,6 +913,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping PBX device tests...')
                 this.skip()
             }
+
             // Setup: Create Customer, Contact and PBX Device dependencies
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemovePbxDeviceBy({ station_name: pbxDevice.station_name, authHeader})
@@ -917,6 +936,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -952,6 +972,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping PBX device tests...')
                 this.skip()
             }
+
             // Setup: Create Customer, Contact and PBX Device + dependencies
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemovePbxDeviceBy({ station_name: pbxDevice.station_name, authHeader})
@@ -978,6 +999,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1014,6 +1036,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping PBX device tests...')
                 this.skip()
             }
+
             // Setup: Create Customer, Contact and PBX Device + dependencies
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemovePbxDeviceBy({ station_name: pbxDevice.station_name, authHeader})
@@ -1040,6 +1063,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1088,6 +1112,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping PBX device tests...')
                 this.skip()
             }
+
             // Setup: Create Customer, Contact and PBX Device + dependencies
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemovePbxDeviceBy({ station_name: pbxDevice.station_name, authHeader})
@@ -1114,6 +1139,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1143,6 +1169,7 @@ context('Customer Details tests', () => {
                 cy.log("Instance is CE, not PRO. Skipping phonebook tests...")
                 this.skip()
             }
+
             // Setup: Create Customer and Contact
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
@@ -1151,6 +1178,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1176,6 +1204,7 @@ context('Customer Details tests', () => {
                 cy.log("Instance is CE, not PRO. Skipping phonebook tests...")
                 this.skip()
             }
+
             // Setup: Create Customer and Contact, delete Phonebook if exists
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCustomerPhonebookBy({ name: customerPhonebook.name, authHeader })
@@ -1185,6 +1214,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1214,6 +1244,7 @@ context('Customer Details tests', () => {
                 cy.log("Instance is CE, not PRO. Skipping phonebook tests...")
                 this.skip()
             }
+
             // Setup: Create Customer, Contact and Phonebook
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCustomerPhonebookBy({ name: customerPhonebook.name, authHeader })
@@ -1225,6 +1256,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1256,6 +1288,7 @@ context('Customer Details tests', () => {
                 cy.log("Instance is CE, not PRO. Skipping phonebook tests...")
                 this.skip()
             }
+
             // Setup: Create Customer, Contact and Phonebook
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCustomerPhonebookBy({ name: customerPhonebook.name, authHeader })
@@ -1267,6 +1300,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1296,6 +1330,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1322,6 +1357,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping soundset tests...')
                 this.skip()
             }
+
             // Setup: Create Customer and Contact
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
@@ -1330,6 +1366,7 @@ context('Customer Details tests', () => {
                     apiCreateCustomer({ data: { ...customer, contact_id: id }, authHeader })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1357,9 +1394,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping soundset tests...')
                 this.skip()
             }
-            apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveSoundSetBy({ name: soundset.name, authHeader })
-            })
+
             // Setup: Create Customer and contact, remove Soundset if exists
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
@@ -1372,6 +1407,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1422,6 +1458,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping soundset tests...')
                 this.skip()
             }
+
             // Setup: Create Customer, Contact and Soundset
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveSoundSetBy({ name: soundset.name, authHeader })
@@ -1433,6 +1470,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1469,6 +1507,7 @@ context('Customer Details tests', () => {
                 cy.log('CloudPBX is not enabled, skipping soundset tests...')
                 this.skip()
             }
+
             // Setup: Create Customer, Contact and Soundset
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveSoundSetBy({ name: soundset.name, authHeader })
@@ -1480,6 +1519,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1514,6 +1554,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1563,6 +1604,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1608,6 +1650,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1652,6 +1695,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1696,6 +1740,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1732,6 +1777,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')
@@ -1770,6 +1816,7 @@ context('Customer Details tests', () => {
                     })
                 })
             })
+
             cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
             cy.navigateMainMenu('settings / customer')
             cy.locationShouldBe('#/customer')

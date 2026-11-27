@@ -564,7 +564,7 @@ context('Reseller Details tests', () => {
         it('Enable and disable prepaid', () => {
             // Setup: Create Billing Profile
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveBillingNetworkBy({ name: billingNetwork.name, authHeader})
+                apiRemoveBillingProfileBy({ name: billingProfile.name, authHeader })
                 apiRemoveResellerBy({ name: reseller.name, authHeader })
                 apiRemoveContractBy({ external_id: contract.external_id, authHeader })
                 apiCreateContract({ data: contract, authHeader }).then(({ id }) => {
@@ -607,7 +607,7 @@ context('Reseller Details tests', () => {
         it('Delete Billing Profile', () => {
             // Setup: Create Billing Profile
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveBillingNetworkBy({ name: billingNetwork.name, authHeader})
+                apiRemoveBillingProfileBy({ name: billingProfile.name, authHeader })
                 apiRemoveResellerBy({ name: reseller.name, authHeader })
                 apiRemoveContractBy({ external_id: contract.external_id, authHeader })
                 apiCreateContract({ data: contract, authHeader }).then(({ id }) => {
@@ -626,7 +626,7 @@ context('Reseller Details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--resellerDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"] div').contains('Billing Profiles').click()
-            deleteItemOnListPageBy(billingProfile.name)
+            deleteItemOnListPageBy(billingProfile.name, null, true, true)
 
             // Cleanup
             apiLoginAsSuperuser().then(authHeader => {
