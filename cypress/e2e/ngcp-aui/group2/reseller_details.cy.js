@@ -564,7 +564,7 @@ context('Reseller Details tests', () => {
         it('Enable and disable prepaid', () => {
             // Setup: Create Billing Profile
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveBillingNetworkBy({ name: billingNetwork.name, authHeader})
+                apiRemoveBillingProfileBy({ name: billingProfile.name, authHeader })
                 apiRemoveResellerBy({ name: reseller.name, authHeader })
                 apiRemoveContractBy({ external_id: contract.external_id, authHeader })
                 apiCreateContract({ data: contract, authHeader }).then(({ id }) => {
@@ -607,7 +607,7 @@ context('Reseller Details tests', () => {
         it('Delete Billing Profile', () => {
             // Setup: Create Billing Profile
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveBillingNetworkBy({ name: billingNetwork.name, authHeader})
+                apiRemoveBillingProfileBy({ name: billingProfile.name, authHeader })
                 apiRemoveResellerBy({ name: reseller.name, authHeader })
                 apiRemoveContractBy({ external_id: contract.external_id, authHeader })
                 apiCreateContract({ data: contract, authHeader }).then(({ id }) => {
