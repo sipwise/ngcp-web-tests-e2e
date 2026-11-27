@@ -194,7 +194,7 @@ context('Billing Network', () => {
     it('Edit a Billing Network, search with IPs instead of name', () => {
         // Setup: Create Reseller and Billing Network
         apiLoginAsSuperuser().then(authHeader => {
-            apiRemoveBillingNetworkBy({ name: secondBillingNetwork, authHeader})
+            apiRemoveBillingNetworkBy({ name: secondBillingNetwork.name, authHeader})
             apiRemoveResellerBy({ name: reseller.name, authHeader })
             apiRemoveContractBy({ external_id: contract.external_id, authHeader })
             apiCreateContract({ data: contract, authHeader }).then(({ id }) => {
