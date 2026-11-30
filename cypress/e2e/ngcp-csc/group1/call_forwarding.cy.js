@@ -153,14 +153,11 @@ function createCallForwarding(type, destinationType, number = '0123456789', pbx 
     cy.get('[data-cy="csc-cf-save"]').click()
     cy.wait('@getCFMappingsPage')
     cy.get('[data-cy="csc-cf-save"]').should('not.exist')
-    if (!pbx) {
-        // wait for the page padding to settle, or menus opened next get clipped
-        cy.get('#csc-page-call-forwarding').should($page => {
-            const sticky = $page.find('.q-page-sticky')[0]
-            const paddingTop = parseFloat($page.css('padding-top'))
-            expect(Math.round(paddingTop)).to.eq(sticky.offsetHeight)
-        })
-    }
+    cy.get('#csc-page-call-forwarding').should($page => {
+        const sticky = $page.find('.q-page-sticky')[0]
+        const paddingTop = parseFloat($page.css('padding-top'))
+        expect(Math.round(paddingTop)).to.eq(sticky.offsetHeight)
+    })
 }
 
 context('Call Forwarding tests', () => {
