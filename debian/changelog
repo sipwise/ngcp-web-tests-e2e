@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (26.0.1.27+0~mr26.0.1.27) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [dfc9920] MT#62469 second round of various fixes discoverd by backporting tests
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Mon, 30 Nov 2026 12:44:12 +0100
+
 ngcp-web-tests-e2e (26.0.1.26+0~mr26.0.1.26) unstable; urgency=medium
 
   [ Nico Schedel ]
