@@ -315,6 +315,7 @@ context('Administrator Roles tests', () => {
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveAdminBy({ login: admin.login, authHeader })
             })
+
             cy.quickLoginAUI(admin_master.login, admin_master.password)
             cy.createAdminUI(admin)
 
@@ -332,6 +333,7 @@ context('Administrator Roles tests', () => {
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveAdminBy({ login: admin_reseller.login, authHeader })
             })
+
             cy.quickLoginAUI(admin_master.login, admin_master.password)
             cy.createAdminUI(admin_reseller)
 
@@ -349,6 +351,7 @@ context('Administrator Roles tests', () => {
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveAdminBy({ login: admin_ccareadmin.login, authHeader })
             })
+
             cy.quickLoginAUI(admin_master.login, admin_master.password)
             cy.createAdminUI(admin_ccareadmin)
 
@@ -366,6 +369,7 @@ context('Administrator Roles tests', () => {
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveAdminBy({ login: admin_ccare.login, authHeader })
             })
+
             cy.quickLoginAUI(admin_master.login, admin_master.password)
             cy.createAdminUI(admin_ccare)
 
@@ -532,6 +536,7 @@ context('Administrator Roles tests', () => {
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveAdminBy({ login: admin_master.login, authHeader })
             })
+
             cy.quickLoginAUI(admin_system.login, admin_system.password)
             cy.createAdminUI(admin_master)
 
@@ -549,6 +554,7 @@ context('Administrator Roles tests', () => {
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveAdminBy({ login: admin_lawfulintercept.login, authHeader })
             })
+
             cy.quickLoginAUI(admin_system.login, admin_system.password)
             cy.createAdminUI(admin_lawfulintercept)
 
@@ -677,7 +683,6 @@ context('Administrator Roles tests', () => {
                 apiRemoveAdminBy({ login: admin_reseller.login, authHeader })
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
                 apiRemoveDomainBy({ domain: domain.domain, authHeader })
-
                 apiCreateAdmin({ data: admin_reseller, authHeader })
                 apiCreateAdmin({ data: testadminreseller_otherreseller, authHeader })
                 apiCreateCustomer({ data: customer, authHeader })
@@ -783,7 +788,6 @@ context('Administrator Roles tests', () => {
                 apiRemoveSubscriberBy({ username: subscriber.username, authHeader})
                 apiRemoveDomainBy({ domain: domain.domain, authHeader })
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
-
                 apiCreateAdmin({ data: admin_ccareadmin, authHeader })
                 apiCreateCustomer({ data: customer, authHeader }).then(({ id }) => {
                     subscriber.customer_id = id
@@ -869,7 +873,6 @@ context('Administrator Roles tests', () => {
                 apiRemoveCustomerContactBy({ email: customerContact_reseller.email, authHeader })
                 apiRemoveBillingProfileBy({ name: billingProfile.name, authHeader })
                 apiRemoveAdminBy({ login: admin_ccare.login, authHeader })
-
                 apiCreateAdmin({ data: admin_ccare, authHeader })
                 apiCreateCustomerContact({ data: customerContact_reseller, authHeader }).then(({ id }) => {
                     let contactid = id
@@ -935,7 +938,6 @@ context('Administrator Roles tests', () => {
                 apiRemoveCustomerContactBy({ email: customerContact_reseller.email, authHeader })
                 apiRemoveBillingProfileBy({ name: billingProfile.name, authHeader })
                 apiRemoveAdminBy({ login: admin_ccare.login, authHeader })
-
                 apiCreateAdmin({ data: admin_ccare, authHeader })
                 apiCreateCustomer({ data: customer, authHeader }).then(({ id }) => {
                     subscriber.customer_id = id
@@ -987,10 +989,9 @@ context('Administrator Roles tests', () => {
             // Setup: Create all needed data
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
-                apiRemoveCustomerContactBy({ email: customerContact_reseller.email, authHeader })
                 apiRemoveBillingProfileBy({ name: billingProfile.name, authHeader })
+                apiRemoveCustomerContactBy({ email: customerContact_reseller.email, authHeader })
                 apiRemoveAdminBy({ login: admin_ccare.login, authHeader })
-
                 apiCreateAdmin({ data: admin_ccare, authHeader })
                 apiCreateCustomerContact({ data: customerContact_reseller, authHeader })
                 apiCreateBillingProfile({ data: billingProfile, authHeader })
@@ -1005,10 +1006,14 @@ context('Administrator Roles tests', () => {
             cy.get('label[data-cy="aui-select-contact"]').click()
             cy.get('div[data-cy="q-item-label"]').contains(customerContact_reseller.email).should('be.visible')
             cy.get('div[data-cy="q-item-label"]').contains('#1 - default-customer@default.invalid').should('not.exist')
+            cy.get('div[data-cy="customer-charge-vat"] input').click({force: true})
+            cy.get('div[role="listbox"]').should('not.exist')
             cy.auiSelectLazySelect({ dataCy: 'aui-select-billing-profile', filter: billingProfile.name, itemContains: billingProfile.name })
             cy.get('label[data-cy="aui-select-billing-profile"]').click()
             cy.get('div[data-cy="q-item-label"]').contains(billingProfile.name).should('be.visible')
             cy.get('div[data-cy="q-item-label"]').contains('Default Billing Profile').should('not.exist')
+            cy.get('div[data-cy="customer-charge-vat"]').click({force: true})
+            cy.get('div[role="listbox"]').should('not.exist')
             cy.auiSelectLazySelect({ dataCy: 'aui-select-contact', filter: customerContact_reseller.email, itemContains: customerContact_reseller.email })
             cy.get('[data-cy="aui-save-button"]').click()
             cy.get('div[role="alert"]').should('have.class', 'bg-positive')
@@ -1021,8 +1026,8 @@ context('Administrator Roles tests', () => {
             // Clean up
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
-                apiRemoveCustomerContactBy({ email: customerContact_reseller.email, authHeader })
                 apiRemoveBillingProfileBy({ name: billingProfile.name, authHeader })
+                apiRemoveCustomerContactBy({ email: customerContact_reseller.email, authHeader })
                 apiRemoveAdminBy({ login: admin_ccare.login, authHeader })
             })
         })
