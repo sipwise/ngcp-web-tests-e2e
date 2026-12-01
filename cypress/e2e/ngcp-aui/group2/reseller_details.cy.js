@@ -626,7 +626,7 @@ context('Reseller Details tests', () => {
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--resellerDetails"]').click()
             cy.get('div[data-cy="aui-detail-page-menu"] div').contains('Billing Profiles').click()
-            deleteItemOnListPageBy(billingProfile.name, null, true, true)
+            deleteItemOnListPageBy(billingProfile.name)
 
             // Cleanup
             apiLoginAsSuperuser().then(authHeader => {
