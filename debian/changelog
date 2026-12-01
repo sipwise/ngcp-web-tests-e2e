@@ -1,3 +1,11 @@
+ngcp-web-tests-e2e (26.0.1.30+0~mr26.0.1.30) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [7d05966] MT#66476 fix deleteDownloadsFolder task after node upgrade
+  * [c636835] MT#66476 [E2E] Switch to node v26
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Tue, 01 Dec 2026 13:20:06 +0100
+
 ngcp-web-tests-e2e (26.0.1.29+0~mr26.0.1.29) unstable; urgency=medium
 
   [ Nico Schedel ]
