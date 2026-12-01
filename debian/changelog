@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (12.5.1.51+0~mr12.5.1.51) unstable; urgency=medium
+
+  [ Crescenzo Debora ]
+  * [0fc9f7b] Revert "MT#66764 adapt ccare/ccareadmin role tests to customer care permission fix"
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Tue, 01 Dec 2026 14:05:03 +0100
+
 ngcp-web-tests-e2e (12.5.1.50+0~mr12.5.1.50) unstable; urgency=medium
 
   [ Debora Crescenzo ]
