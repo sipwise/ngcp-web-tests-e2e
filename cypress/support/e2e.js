@@ -2026,17 +2026,20 @@ export const apiRemoveLNPNumberBy = ({ number, authHeader }) => {
         method: 'GET',
         url: `${ngcpConfig.apiHost}/api/lnpnumbers`,
         qs: {
-            number
+            number,
+            rows: 100
         },
         ...authHeader
     }).then(({ body }) => {
-        const LNPNumberId = body?._embedded?.['ngcp:lnpnumbers']?.[0]?.id
-        if (LNPNumberId) {
-            cy.log('Deleting LNP Number...', number)
-            return cy.request({
-                method: 'DELETE',
-                url: `${ngcpConfig.apiHost}/api/lnpnumbers/${LNPNumberId}`,
-                ...authHeader
+        const LNPNumbers = body?._embedded?.['ngcp:lnpnumbers']
+        if (LNPNumbers && LNPNumbers.length > 0) {
+            LNPNumbers.forEach((LNPNumber) => {
+                cy.log(`Deleting LNP Number ${LNPNumber.id}...`, number)
+                return cy.request({
+                    method: 'DELETE',
+                    url: `${ngcpConfig.apiHost}/api/lnpnumbers/${LNPNumber.id}`,
+                    ...authHeader
+                })
             })
         } else {
             return cy.log('LNP Number not found', number)
