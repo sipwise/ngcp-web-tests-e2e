@@ -43,7 +43,6 @@ const SecondLNPNumber = {
 context('LNP tests', () => {
     before(() => {
         Cypress.log({ displayName: 'INIT', message: 'Preparing environment...'})
-        cy.log('Preparing environment...')
         apiLoginAsSuperuser().then(authHeader => {
             apiRemoveLNPNumberBy({ number: '100', authHeader})
             apiRemoveLNPNumberBy({ number: '50', authHeader})
@@ -51,14 +50,12 @@ context('LNP tests', () => {
             apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader})
             apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
             apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
-            cy.log('Data clean up pre-tests completed')
+            cy.log('Finished data cleanup, start running tests...')
         })
-
     })
 
     after(() => {
-        Cypress.log({ displayName: 'END', message: 'Cleaning-up...' })
-        cy.log('Data clean up...')
+        Cypress.log({ displayName: 'END', message: 'Starting cleanup...' })
         apiLoginAsSuperuser().then(authHeader => {
             apiRemoveLNPNumberBy({ number: '100', authHeader})
             apiRemoveLNPNumberBy({ number: '50', authHeader})
@@ -66,7 +63,7 @@ context('LNP tests', () => {
             apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader})
             apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
             apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
-            cy.log('Data clean up pre-tests completed')
+            cy.log('Cleanup complete!')
         })
     })
 
@@ -362,7 +359,7 @@ context('LNP tests', () => {
         it('Edit LNP Number from the numbers table', () => {
             // Setup: Create LNP Carrier and LNP Number
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
+                apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader })
                 apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
                 apiCreateLNPCarrier({ data: LNPCarrier, authHeader }).then(({ id }) => {
                     apiCreateLNPNumber({ data: { ...SecondLNPNumber, carrier_id: id }, authHeader })
@@ -398,7 +395,7 @@ context('LNP tests', () => {
         it('Delete LNP Number from the numbers table and check if they are deleted', () => {
             // Setup: Create LNP Carrier and LNP Number
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
+                apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader })
                 apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
                 apiCreateLNPCarrier({ data: LNPCarrier, authHeader }).then(({ id }) => {
                     apiCreateLNPNumber({ data: { ...SecondLNPNumber, carrier_id: id }, authHeader })
@@ -425,6 +422,7 @@ context('LNP tests', () => {
         it('Download LNP Porting Numbers', () => {
             // Setup: Create LNP Carrier and LNP Numbers
             apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader })
                 apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
                 apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
                 apiCreateLNPCarrier({ data: LNPCarrier, authHeader }).then(({ id }) => {
@@ -447,8 +445,8 @@ context('LNP tests', () => {
 
             // Cleanup
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
                 apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader })
+                apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
                 apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
             })
         })
@@ -456,6 +454,10 @@ context('LNP tests', () => {
         it('Upload LNP Porting Numbers, check if numbers are in correct LNP Carrier', () => {
             // Setup: Create LNP Carrier and LNP Numbers
             apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPNumberBy({ number: '100', authHeader})
+                apiRemoveLNPNumberBy({ number: '50', authHeader})
+                apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
+                apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader })
                 apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
                 apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
                 apiCreateLNPCarrier({ data: LNPCarrier, authHeader }).then(({ id }) => {
@@ -518,9 +520,9 @@ context('LNP tests', () => {
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveLNPNumberBy({ number: '100', authHeader})
                 apiRemoveLNPNumberBy({ number: '50', authHeader})
+                apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
                 apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader})
                 apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader})
-                apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
                 apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
             })
         })
@@ -528,6 +530,10 @@ context('LNP tests', () => {
         it('Upload and purge LNP Porting Numbers', () => {
             // Setup: Create LNP Carrier and LNP Numbers
             apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPNumberBy({ number: '100', authHeader})
+                apiRemoveLNPNumberBy({ number: '50', authHeader})
+                apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
+                apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader })
                 apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
                 apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
                 apiCreateLNPCarrier({ data: LNPCarrier, authHeader }).then(({ id }) => {
@@ -561,9 +567,9 @@ context('LNP tests', () => {
             apiLoginAsSuperuser().then(authHeader => {
                 apiRemoveLNPNumberBy({ number: '100', authHeader})
                 apiRemoveLNPNumberBy({ number: '50', authHeader})
+                apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
                 apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader})
                 apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader})
-                apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
                 apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
             })
         })
