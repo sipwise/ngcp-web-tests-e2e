@@ -1,3 +1,14 @@
+ngcp-web-tests-e2e (26.3.1.13+0~mr26.3.1.13) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [a470ddb] MT#63950 more fixes and improvments for admin_roles
+
+  [ Debora Crescenzo ]
+  * [d05c666] MT#66879 Wait for the CF page padding to settle before opening menus
+  * [aea9412] MT#66879 drop pbx check
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Tue, 01 Dec 2026 12:07:00 +0100
+
 ngcp-web-tests-e2e (26.3.1.12+0~mr26.3.1.12) unstable; urgency=medium
 
   [ Nico Schedel ]
