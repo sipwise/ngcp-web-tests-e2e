@@ -63,8 +63,12 @@ function createCallForwarding(type, destinationType, number = '0123456789') {
         cy.get('[data-cy="csc-cf-custom-announcement"]').closest('.q-select').click()
         cy.get('.q-menu').filter(':visible').contains('.q-item', 'custom_announcement_0').click()
     }
+    cy.intercept({ method: 'POST', pathname: '**/api/applyrewrites/**', times: 1 }).as('applyRewrites')
     cy.intercept({ method: 'GET', pathname: '**/api/cfdestinationsets/**' }).as('getCFDestinationSets')
     cy.get('[data-cy="csc-cf-save"]').click()
+    if (destinationType === 'Number') {
+        cy.wait('@applyRewrites')
+    }
     cy.wait('@getCFDestinationSets')
     cy.get('[data-cy="csc-cf-save"]').should('not.exist')
     cy.get('#csc-page-call-forwarding').should($page => {
@@ -190,8 +194,10 @@ context('Call Forwarding tests', () => {
             cy.get('div[data-cy="csc-forwarding-to-number"]').click()
             cy.get('span[data-cy="csc-cf-destination"]:last').click()
             cy.get('input:visible').should('be.enabled').focus().clear().type('testingnumber')
+            cy.intercept({ method: 'POST', pathname: '**/api/applyrewrites/**', times: 1 }).as('applyRewrites')
             cy.intercept({ method: 'GET', pathname: '**/api/cfdestinationsets/**', times: 1 }).as('getCFDestinationSets')
             cy.get('button[data-cy="q-btn"]').contains('Set').click()
+            cy.wait('@applyRewrites')
             cy.wait('@getCFDestinationSets')
 
             cy.get('i').contains('access_time').click()
@@ -206,8 +212,10 @@ context('Call Forwarding tests', () => {
             cy.get('span[data-cy="csc-cf-destination"]').last().contains('testingnumber').should('be.visible')
             cy.get('span[data-cy="csc-cf-destination"]').first().click()
             cy.get('input:visible').should('be.enabled').focus().clear().type('9876543210')
+            cy.intercept({ method: 'POST', pathname: '**/api/applyrewrites/**', times: 1 }).as('applyRewrites')
             cy.intercept({ method: 'GET', pathname: '**/api/cfdestinationsets/**', times: 1 }).as('getCFDestinationSets')
             cy.get('button').contains('Set').click()
+            cy.wait('@applyRewrites')
             cy.wait('@getCFDestinationSets')
             cy.get('span[data-cy="csc-cf-destination"]').first().contains('9876543210').should('be.visible')
 
