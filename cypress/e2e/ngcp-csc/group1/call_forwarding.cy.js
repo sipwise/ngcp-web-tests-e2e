@@ -302,8 +302,10 @@ context('Call Forwarding tests', () => {
             cy.get('i[data-cy="q-icon"]').contains('more_vert').first().click()
             cy.get('div[data-cy="csc-forwarding-to-number"]').click()
             cy.get('input[data-cy="csc-forwarding-number-input"]').type('testingnumber')
+            cy.intercept({ method: 'POST', pathname: '**/api/applyrewrites/**', times: 1 }).as('applyRewrites')
             cy.intercept({ method: 'GET', pathname: '**/api/pbxusers/**', times: 1 }).as('getPBXUsers')
             cy.get('button[data-cy="q-btn"]').contains('OK').click()
+            cy.wait('@applyRewrites')
             cy.wait('@getPBXUsers')
 
             cy.get('i').contains('access_time').click()
@@ -318,8 +320,10 @@ context('Call Forwarding tests', () => {
             cy.get('span[data-cy="csc-cf-destination"]').last().contains('testingnumber').should('be.visible')
             cy.get('span[data-cy="csc-cf-destination"]').first().click()
             cy.get('input:visible').should('be.enabled').focus().clear().type('9876543210')
+            cy.intercept({ method: 'POST', pathname: '**/api/applyrewrites/**', times: 1 }).as('applyRewrites')
             cy.intercept({ method: 'GET', pathname: '**/api/pbxusers/**', times: 1 }).as('getPBXUsers')
             cy.get('button').contains('Set').click()
+            cy.wait('@applyRewrites')
             cy.wait('@getPBXUsers')
             cy.get('span[data-cy="csc-cf-destination"]').first().contains('9876543210').should('be.visible')
 
