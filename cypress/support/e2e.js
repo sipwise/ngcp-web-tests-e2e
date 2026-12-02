@@ -50,18 +50,22 @@ Cypress.Commands.add('navigateMainMenu', (path = '') => {
         displayName: 'navigateMainMenu',
         message: ' : ' + path,
         autoEnd: true
-    });
+    })
 
-    const pathParts = String(path).split('/').map(e => e.trim());
+    const pathParts = String(path).split('/').map(e => e.trim())
     if (pathParts.length === 2) {
-        const [ _ , subItemKey] = pathParts;
-        cy.get('div').contains('Settings').click();
-        cy.get('a[href="#/' + subItemKey + '"]:first').click();
+        const [ _ , subItemKey] = pathParts
+        cy.get('body').then(($body) => {
+            if($body.find('div[aria-label=\'Expand "Settings"\']').length) {
+                cy.get('div').contains('Settings').click()
+            }
+        })
+        cy.get('a[href="#/' + subItemKey + '"]:first').click()
     } else if (pathParts.length === 1) {
-        const subItemKey = pathParts[0];
-        cy.get('a[href="#/' + subItemKey + '"]:first').click();
+        const subItemKey = pathParts[0]
+        cy.get('a[href="#/' + subItemKey + '"]:first').click()
     }
-});
+})
 
 Cypress.Commands.add('locationShouldBe', (urlHash) => {
     Cypress.log({
@@ -98,18 +102,19 @@ Cypress.Commands.add(
         ;(subject ? cy.wrap(subject) : cy.get('body')).then($parent => {
             const inputElementExists = $parent.find(inputElementSelector).length
             if (typeof filter !== 'undefined' && filter !== '') {
+                cy.wrap($parent).find(inputElementSelector).scrollIntoView()
                 if (inputElementExists) {
-                    cy.wrap($parent).find(inputElementSelector).type(filter)
+                    cy.wrap($parent).find(inputElementSelector).type(filter, { scrollBehavior: false })
                 } else {
                     throw new Error('Current qSelect is not filterable')
                 }
             } else {
                 if (inputElementExists) {
                     cy.wrap($parent).find(disabledInputElementSelector).should('not.exist')
-                    cy.wrap($parent).find(inputElementSelector).click({ force: true })
+                    cy.wrap($parent).find(inputElementSelector).click({ force: true, scrollBehavior: false })
                 } else {
                     cy.wrap($parent).find(disabledInputElementSelector).should('not.exist')
-                    cy.wrap($parent).find(inputElementSelector).parents('label').click({ force: true })
+                    cy.wrap($parent).find(inputElementSelector).parents('label').click({ force: true, scrollBehavior: false })
                 }
             }
 
@@ -133,10 +138,12 @@ Cypress.Commands.add('auiSelectLazySelect',
         const inputElementSelector = `input[data-cy="${dataCy}"]`
         ;(subject ? cy.wrap(subject) : cy.get('body')).then($parent => {
             if (filter) {
+                cy.wrap($parent).find(inputElementSelector).scrollIntoView()
                 cy.wrap($parent).find(inputElementSelector).click()
                 cy.get('.q-menu').should('be.visible')
-                cy.wrap($parent).find(inputElementSelector).type(filter)
+                cy.wrap($parent).find(inputElementSelector).type(filter, { scrollBehavior: false })
             } else {
+                cy.wrap($parent).find(inputElementSelector).scrollIntoView()
                 cy.wrap($parent).find(inputElementSelector).click()
             }
 
