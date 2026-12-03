@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (26.0.1.36+0~mr26.0.1.36) unstable; urgency=medium
+
+  [ Debora Crescenzo ]
+  * [2d5a2d6] MT#66030 navigateMainMenu: wait for the side menu before checking Settings
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Thu, 03 Dec 2026 09:25:21 +0100
+
 ngcp-web-tests-e2e (26.0.1.35+0~mr26.0.1.35) unstable; urgency=medium
 
   [ Nico Schedel ]
