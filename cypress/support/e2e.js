@@ -55,6 +55,7 @@ Cypress.Commands.add('navigateMainMenu', (path = '') => {
     const pathParts = String(path).split('/').map(e => e.trim())
     if (pathParts.length === 2) {
         const [ _ , subItemKey] = pathParts
+        cy.get('div[data-cy="aui-main-menu-items--settings"]').should('be.visible')
         cy.get('body').then(($body) => {
             if($body.find('div[aria-label=\'Expand "Settings"\']').length) {
                 cy.get('div').contains('Settings').scrollIntoView()
