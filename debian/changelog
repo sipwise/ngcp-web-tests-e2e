@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (26.0.1.38+0~mr26.0.1.38) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [caad98f] MT#66030 fix edge case where calling navigateMainMenu while the button was not visible would cause issues
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Thu, 03 Dec 2026 13:49:00 +0100
+
 ngcp-web-tests-e2e (26.0.1.37+0~mr26.0.1.37) unstable; urgency=medium
 
   [ Nico Schedel ]
