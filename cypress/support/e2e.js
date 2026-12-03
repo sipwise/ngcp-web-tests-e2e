@@ -55,16 +55,18 @@ Cypress.Commands.add('navigateMainMenu', (path = '') => {
     const pathParts = String(path).split('/').map(e => e.trim())
     if (pathParts.length === 2) {
         const [ _ , subItemKey] = pathParts
-        cy.contains('.q-expansion-item__container > .q-item', 'Settings')
-            .should('be.visible')
-            .then(($header) => {
-                if (!$header.closest('.q-expansion-item').hasClass('q-expansion-item--expanded')) {
-                    cy.wrap($header).click()
-                }
-            })
-        cy.get('a[href="#/' + subItemKey + '"]:first').should('be.visible').click()
+        cy.get('body').then(($body) => {
+            if($body.find('div[aria-label=\'Expand "Settings"\']').length) {
+                cy.get('div').contains('Settings').scrollIntoView()
+                cy.get('div').contains('Settings').click()
+                cy.wait(300)
+            }
+        })
+        cy.get('a[href="#/' + subItemKey + '"]:first').scrollIntoView()
+        cy.get('a[href="#/' + subItemKey + '"]:first').click()
     } else if (pathParts.length === 1) {
         const subItemKey = pathParts[0]
+        cy.get('a[href="#/' + subItemKey + '"]:first').scrollIntoView()
         cy.get('a[href="#/' + subItemKey + '"]:first').click()
     }
 })
