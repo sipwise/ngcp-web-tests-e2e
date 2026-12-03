@@ -1,3 +1,11 @@
+ngcp-web-tests-e2e (13.5.1.54+0~mr13.5.1.54) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [c492e6f] MT#66476 fix deleteDownloadsFolder task after node upgrade
+  * [4c5c217] MT#66030 fix edge case where calling navigateMainMenu while the button was not visible would cause issues
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Thu, 03 Dec 2026 14:45:00 +0100
+
 ngcp-web-tests-e2e (13.5.1.53+0~mr13.5.1.53) unstable; urgency=medium
 
   [ Nico Schedel ]
