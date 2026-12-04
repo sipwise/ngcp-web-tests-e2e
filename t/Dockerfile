@@ -5,16 +5,17 @@ FROM docker.mgm.sipwise.com/sipwise-trixie:latest
 # is updated with the current date. It will force refresh of all
 # of the base images and things like `apt-get update` won't be using
 # old cached versions when the Dockerfile is built.
-ENV REFRESHED_AT=2026-12-03
+ENV REFRESHED_AT=2026-12-07
 ENV NODE_PATH=/usr/lib/nodejs:/usr/share/nodejs
 
 # Prepare .bash_history for test runs
 RUN echo "./run_web_e2e" > /root/.bash_history
 
-# files that get-code generates
+# Files that get-code generates
 COPY t/sources.list.d/builddeps.list /etc/apt/sources.list.d/
 COPY t/sources.list.d/preferences /etc/apt/preferences.d/
 
+# Set up base system and dependencies, install Node 26
 RUN apt-get update && \
     apt-get install --assume-yes --no-install-recommends \
         bzip2 \
@@ -28,13 +29,6 @@ RUN apt-get update && \
         xz-utils && \
     apt-get clean
 
-# Install yarn (4.18.1) as a real executable, so it also works in
-# non-interactive scripts like run_web_e2e (aliases don't)
-COPY .yarn/releases/ /opt/yarn/
-RUN printf '#!/bin/sh\nexec node /opt/yarn/yarn-*.cjs "$@"\n' > /usr/local/bin/yarn && \
-    chmod +x /usr/local/bin/yarn
-RUN node --version && yarn --version
-
 # Installing Chrome (142.0.7444.59)
 RUN wget https://deb.sipwise.com/files/google-chrome-stable_current_142_amd64.deb && \
     apt install -y ./google-chrome-stable_current_142_amd64.deb && \
@@ -47,11 +41,17 @@ RUN wget https://deb.sipwise.com/files/firefox-144.0.2.deb && \
 
 WORKDIR /code
 
+# Install yarn (1.22.22) as a real executable, so it also works in
+# non-interactive scripts like run_web_e2e (aliases don't).
+COPY .yarn/releases/ /code/.yarn/releases/
+RUN printf '#!/bin/sh\nexec node /code/.yarn/releases/yarn-1.22.22.js "$@"\n' > /usr/local/bin/yarn && \
+    chmod +x /usr/local/bin/yarn
+RUN node --version && yarn --version
+
+# Install Cypress (14.3.3) and dependencies, check if its installed properly
 ADD package.json /code/
 ADD yarn.lock /code/
-ADD .yarnrc.yml /code/
-
-# Install Cypress (15.6.0) and dependencies, check if its installed properly
+ADD .yarnrc /code/
 RUN yarn install && \
     yarn cypress install -f && \
     yarn cypress verify && \
@@ -69,7 +69,7 @@ RUN yarn install && \
 # % docker build --tag="ngcp-web-tests-e2e-trixie" -f ./t/Dockerfile .
 #
 # 1b. Use the existing docker image:
-# % docker pull docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie
+# % docker pull docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie:26.0
 #
 # 2. Run the container:
 # CSC - run the following command from root folder of git repository to run a new container:
