@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (26.3.1.24+0~mr26.3.1.24) unstable; urgency=medium
+
+  [ Debora Crescenzo ]
+  * [8ea90ed] MT#66205 Move to yarn@4.18.1
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Fri, 04 Dec 2026 15:37:57 +0100
+
 ngcp-web-tests-e2e (26.3.1.23+0~mr26.3.1.23) unstable; urgency=medium
 
   [ Nico Schedel ]
