@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (26.3.1.23+0~mr26.3.1.23) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [f0f5016] MT#66030 fix another edge case with navigateMainMenu
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Fri, 04 Dec 2026 14:11:09 +0100
+
 ngcp-web-tests-e2e (26.3.1.22+0~mr26.3.1.22) unstable; urgency=medium
 
   [ Nico Schedel ]
