@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (13.5.1.56+0~mr13.5.1.56) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [33f53b6] MT#66476 [E2E] Switch to node v26
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Mon, 07 Dec 2026 16:20:29 +0100
+
 ngcp-web-tests-e2e (13.5.1.55+0~mr13.5.1.55) unstable; urgency=medium
 
   [ Nico Schedel ]
