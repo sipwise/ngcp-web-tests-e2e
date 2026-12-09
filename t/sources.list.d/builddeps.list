@@ -1,0 +1,9 @@
+# Uncomment only this line for use on master
+# deb https://deb.sipwise.com/autobuild/ release-trunk-trixie main
+
+# Uncomment all of these and replace mr26.3.1 with your target NGCP version
+# deb https://deb.sipwise.com/autobuild/release/release-mr26.3.1/ release-mr26.3.1 main
+# deb https://deb.sipwise.com/autobuild/release/spce/mr26.3.1-update/ trixie main
+# deb https://deb.sipwise.com/autobuild/release/sppro/mr26.3.1-update/ trixie main
+# deb https://deb.sipwise.com/spce/mr26.3.1/ trixie main
+# deb https://deb.sipwise.com/sppro/mr26.3.1/ trixie main
