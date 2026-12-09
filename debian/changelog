@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (13.5.1.57+0~mr13.5.1.57) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [8018659] MT#66947 update documentation on dockerfiles and add example debian sources.list.d files
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Wed, 09 Dec 2026 11:35:55 +0100
+
 ngcp-web-tests-e2e (13.5.1.56+0~mr13.5.1.56) unstable; urgency=medium
 
   [ Nico Schedel ]
