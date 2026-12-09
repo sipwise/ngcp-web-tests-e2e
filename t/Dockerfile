@@ -67,17 +67,21 @@ RUN yarn install && \
 # Go to 1b if you want to use the existing docker image.
 #
 # 1a. Build the base image from scratch
+# You need to put in the proper NGCP sources at t/sources.list.d/
 # % docker build --tag="ngcp-web-tests-e2e-trixie" -f ./t/Dockerfile .
 #
-# 1b. Use the existing docker image:
-# % docker pull docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie:13.5
+# 1b. Use the existing docker image, tagged with the branch you are on:
+# 'latest' on master, the release branch name (e.g. 'mr13.5.1') on release branches. Without a tag, Docker pulls 'latest', which is the master image.
+# % docker pull docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie:mr13.5.1
 #
 # 2. Run the container:
+# 'latest' on master, the release branch name (e.g. 'mr13.5.1') on release branches.
+#
 # CSC - run the following command from root folder of git repository to run a new container:
-# % docker run --rm -i -t -v "/${PWD}/cypress:/code/cypress:rw" -v "/${PWD}/package.json:/code/package.json:ro" -v "/${PWD}/cypress.ci.csc.template.js:/code/cypress.template.js:ro" -v "/${PWD}/t/run_web_e2e:/code/run_web_e2e:ro" docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie:latest bash
+# % docker run --rm -i -t -v "/${PWD}/cypress:/code/cypress:rw" -v "/${PWD}/package.json:/code/package.json:ro" -v "/${PWD}/cypress.ci.csc.template.js:/code/cypress.template.js:ro" -v "/${PWD}/t/run_web_e2e:/code/run_web_e2e:ro" docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie:mr13.5.1 bash
 #
 # AUI - run the following command from root folder of git repository to run a new container:
-# % docker run --rm -i -t -v "/${PWD}/cypress:/code/cypress:rw" -v "/${PWD}/package.json:/code/package.json:ro" -v "/${PWD}/cypress.ci.aui.template.js:/code/cypress.template.js:ro" -v "/${PWD}/t/run_web_e2e:/code/run_web_e2e:ro" docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie:latest bash
+# % docker run --rm -i -t -v "/${PWD}/cypress:/code/cypress:rw" -v "/${PWD}/package.json:/code/package.json:ro" -v "/${PWD}/cypress.ci.aui.template.js:/code/cypress.template.js:ro" -v "/${PWD}/t/run_web_e2e:/code/run_web_e2e:ro" docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie:mr13.5.1 bash
 #
 # NOTE: When you are working on Mac, add the --platform linux/amd64 flag  after "docker run" and it will create an amd64 image instead of an arm64 image.
 #
