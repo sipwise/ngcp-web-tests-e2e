@@ -2,7 +2,6 @@
 
 import {
     apiLoginAsSuperuser,
-    waitPageProgressAUI,
     deleteItemOnListPageBy,
     searchInDataTable,
     apiCreateLNPCarrier,
@@ -12,6 +11,7 @@ import {
 } from '../../../support/e2e'
 
 const ngcpConfig = Cypress.config('ngcpConfig')
+const path = require('path')
 
 const LNPCarrier = {
     name: "carrierLNPTest",
@@ -38,17 +38,9 @@ const SecondLNPNumber = {
     routing_number: "SecondRoutingLNPTestCypress"
 }
 
-const fixturesFolder = Cypress.config('fixturesFolder')
-const downloadsFolder = Cypress.config('downloadsFolder')
-const path = require('path')
-
 context('LNP tests', () => {
     before(() => {
-        Cypress.log({ displayName: 'API URL', message: ngcpConfig.apiHost })
-        cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-
         Cypress.log({ displayName: 'INIT', message: 'Preparing environment...'})
-        cy.log('Preparing environment...')
         apiLoginAsSuperuser().then(authHeader => {
             apiRemoveLNPNumberBy({ number: '100', authHeader})
             apiRemoveLNPNumberBy({ number: '50', authHeader})
@@ -56,32 +48,12 @@ context('LNP tests', () => {
             apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader})
             apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
             apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
-            cy.log('Data clean up pre-tests completed')
-        })
-
-    })
-
-    beforeEach(() => {
-        apiLoginAsSuperuser().then(authHeader => {
-            cy.log('Cleaning up db...')
-            apiRemoveLNPNumberBy({ number: '100', authHeader})
-            apiRemoveLNPNumberBy({ number: '50', authHeader})
-            apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader})
-            apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader})
-            apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
-            apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
-
-            cy.log('Seeding db...')
-            apiCreateLNPCarrier({ data: LNPCarrier, authHeader }).then(({ id }) => {
-                apiCreateLNPNumber({ data: { ...LNPNumber, carrier_id: id }, authHeader })
-                apiCreateLNPNumber({ data: { ...SecondLNPNumber, carrier_id: id }, authHeader })
-            })
+            cy.log('Finished data cleanup, start running tests...')
         })
     })
 
     after(() => {
-        Cypress.log({ displayName: 'END', message: 'Cleaning-up...' })
-        cy.log('Data clean up...')
+        Cypress.log({ displayName: 'END', message: 'Starting cleanup...' })
         apiLoginAsSuperuser().then(authHeader => {
             apiRemoveLNPNumberBy({ number: '100', authHeader})
             apiRemoveLNPNumberBy({ number: '50', authHeader})
@@ -89,157 +61,235 @@ context('LNP tests', () => {
             apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader})
             apiRemoveLNPCarrierBy({ name: 'csvLNPCarrierTest', authHeader })
             apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
-            cy.log('Data clean up pre-tests completed')
+            cy.log('Cleanup complete!')
         })
     })
 
-    it('Check if LNP carrier with invalid values gets rejected', () => {
-        cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-        cy.navigateMainMenu('settings / lnp')
+    context('LNP Carrier tests', () => {
+        it('Check if LNP Carrier with invalid values gets rejected', () => {
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / lnp')
 
-        cy.locationShouldBe('#/lnp')
-        cy.get('a[data-cy="aui-list-action--add"]').click()
+            cy.locationShouldBe('#/lnp')
+            cy.get('a[data-cy="aui-list-action--add"]').click()
 
-        cy.locationShouldBe('#/lnp/carrier_create')
-        cy.get('[data-cy="aui-save-button"]').click()
-        cy.get('label[data-cy="lnpcarrier-name"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
-        cy.get('label[data-cy="lnpcarrier-prefix"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
-    })
-
-    it('Create a LNP carrier', () => {
-        apiLoginAsSuperuser().then(authHeader => {
-            apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader })
-            apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
-            apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+            cy.locationShouldBe('#/lnp/carrier_create')
+            cy.get('[data-cy="aui-save-button"]').click()
+            cy.get('label[data-cy="lnpcarrier-name"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
+            cy.get('label[data-cy="lnpcarrier-prefix"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
         })
-        cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-        cy.navigateMainMenu('settings / lnp')
 
-        cy.locationShouldBe('#/lnp')
-        cy.get('a[data-cy="aui-list-action--add"]').click()
+        it('Create a LNP Carrier', () => {
+            // Setup: Delete LNP Carrier if exists
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+            })
 
-        cy.locationShouldBe('#/lnp/carrier_create')
-        cy.get('input[data-cy="lnpcarrier-name"]').type(LNPCarrier.name)
-        cy.get('input[data-cy="lnpcarrier-prefix"]').type(LNPCarrier.prefix)
-        cy.get('[data-cy="aui-save-button"]').click()
-        waitPageProgressAUI()
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / lnp')
 
-        cy.get('div[role="alert"]').should('have.class', 'bg-positive')
-        cy.locationShouldBe('#/lnp')
-        searchInDataTable(LNPCarrier.name)
-        cy.get('td[data-cy="q-td--name"]').should('contain.text', LNPCarrier.name)
-        cy.get('td[data-cy="q-td--prefix"]').should('contain.text', LNPCarrier.prefix)
-    })
+            cy.locationShouldBe('#/lnp')
+            cy.get('a[data-cy="aui-list-action--add"]').click()
 
-    it('Edit LNP carrier', () => {
-        cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-        cy.navigateMainMenu('settings / lnp')
+            cy.locationShouldBe('#/lnp/carrier_create')
+            cy.get('input[data-cy="lnpcarrier-name"]').type(LNPCarrier.name)
+            cy.get('input[data-cy="lnpcarrier-prefix"]').type(LNPCarrier.prefix)
+            cy.get('[data-cy="aui-save-button"]').click()
 
-        cy.locationShouldBe('#/lnp')
-        searchInDataTable(LNPCarrier.name)
-        cy.get('div[class="aui-data-table"] .q-checkbox').click()
-        cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
-        cy.get('a[data-cy="aui-data-table-row-menu--lnpCarrierEdit"]').click()
-        waitPageProgressAUI()
-        cy.get('input[data-cy="lnpcarrier-prefix"]').clear().type('testdescription')
-        cy.get('[data-cy="aui-save-button"]').click()
-        cy.get('div[role="alert"]').should('have.class', 'bg-positive')
-        cy.get('[data-cy="aui-close-button"]').click()
-        cy.get('td[data-cy="q-td--name"]').should('contain.text', LNPCarrier.name)
-        cy.get('td[data-cy="q-td--prefix"]').should('contain.text', 'testdescription')
-    })
+            cy.get('div[role="alert"]').should('have.class', 'bg-positive')
+            cy.locationShouldBe('#/lnp')
+            searchInDataTable(LNPCarrier.name)
+            cy.get('td[data-cy="q-td--name"]').should('contain.text', LNPCarrier.name)
+            cy.get('td[data-cy="q-td--prefix"]').should('contain.text', LNPCarrier.prefix)
 
-    it('Delete LNP carrier and check if they are deleted', () => {
-        apiLoginAsSuperuser().then(authHeader => {
-            apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader })
-            apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+            })
         })
-        cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-        cy.navigateMainMenu('settings / lnp')
 
-        cy.locationShouldBe('#/lnp')
-        deleteItemOnListPageBy(LNPCarrier.name)
-    })
+        it('Edit LNP Carrier', () => {
+            // Setup: Create LNP Carrier
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+                apiCreateLNPCarrier({ data: LNPCarrier, authHeader })
+            })
 
-    it('Check if LNP Number with invalid values gets rejected', () => {
-        cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-        cy.navigateMainMenu('settings / lnp')
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / lnp')
 
-        cy.locationShouldBe('#/lnp')
-        searchInDataTable(LNPCarrier.name)
-        cy.get('div[class="aui-data-table"] .q-checkbox').click()
-        cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
-        cy.get('a[data-cy="aui-data-table-row-menu--lnpNumberList"]').click()
-        waitPageProgressAUI()
-        cy.get('a[data-cy="aui-list-action--add"]').click()
-        cy.get('[data-cy="aui-save-button"]').click()
-        cy.get('label[data-cy="lnpnumber-number"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
-    })
+            cy.locationShouldBe('#/lnp')
+            searchInDataTable(LNPCarrier.name)
+            cy.get('div[class="aui-data-table"] .q-checkbox').click()
+            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
+            cy.get('a[data-cy="aui-data-table-row-menu--lnpCarrierEdit"]').click()
+            cy.get('input[data-cy="lnpcarrier-prefix"]').clear().type('testdescription')
+            cy.get('[data-cy="aui-save-button"]').click()
+            cy.get('div[role="alert"]').should('have.class', 'bg-positive')
+            cy.get('[data-cy="aui-close-button"]').click()
+            cy.get('td[data-cy="q-td--name"]').should('contain.text', LNPCarrier.name)
+            cy.get('td[data-cy="q-td--prefix"]').should('contain.text', 'testdescription')
 
-    it('Create a LNP number', () => {
-        apiLoginAsSuperuser().then(authHeader => {
-            apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
-            apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader })
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+            })
         })
-        cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-        cy.navigateMainMenu('settings / lnp')
 
-        cy.locationShouldBe('#/lnp')
-        searchInDataTable(LNPCarrier.name)
-        cy.get('div[class="aui-data-table"] .q-checkbox').click()
-        cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
-        cy.get('a[data-cy="aui-data-table-row-menu--lnpNumberList"]').click()
-        waitPageProgressAUI()
+        it('Delete LNP Carrier and check if they are deleted', () => {
+            // Setup: Create LNP Carrier
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+                apiCreateLNPCarrier({ data: LNPCarrier, authHeader })
+            })
 
-        cy.get('a[data-cy="aui-list-action--add"]').click()
-        cy.get('input[data-cy="lnpnumber-number"]').type(LNPNumber.number)
-        cy.get('input[data-cy="lnpnumber-routingnumber"]').type(LNPNumber.routing_number)
-        cy.get('input[data-cy="lnpnumber-type"]').type(LNPNumber.type)
-        cy.get('[data-cy="aui-save-button"]').click()
-        waitPageProgressAUI()
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / lnp')
 
-        cy.get('div[role="alert"]').should('have.class', 'bg-positive')
-        cy.get('td[data-cy="q-td--number"]:first').should('contain.text', LNPNumber.number)
-        cy.get('td[data-cy="q-td--routing-number"]:first').should('contain.text', LNPNumber.routing_number)
-        cy.get('td[data-cy="q-td--type"]:first').should('contain.text', LNPNumber.type)
-    })
+            cy.locationShouldBe('#/lnp')
+            deleteItemOnListPageBy(LNPCarrier.name)
 
-    it('Edit LNP number', () => {
-        apiLoginAsSuperuser().then(authHeader => {
-            apiRemoveLNPNumberBy({ number: SecondLNPNumber.number, authHeader })
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+            })
         })
-        cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-        cy.navigateMainMenu('settings / lnp')
-
-        cy.locationShouldBe('#/lnp')
-        searchInDataTable(LNPCarrier.name)
-        cy.get('div[class="aui-data-table"] .q-checkbox').click()
-        cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
-        cy.get('a[data-cy="aui-data-table-row-menu--lnpNumberList"]').click()
-
-        searchInDataTable(LNPNumber.number)
-        cy.get('div[class="aui-data-table"] .q-checkbox').click()
-        cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
-        cy.get('a[data-cy="aui-data-table-row-menu--lnpNumberEdit"]').click()
-        waitPageProgressAUI()
-        cy.get('input[data-cy="lnpnumber-type"]').clear().type('testtype')
-        cy.get('[data-cy="aui-save-button"]').click()
-        cy.get('div[role="alert"]').should('have.class', 'bg-positive')
-        cy.get('[data-cy="aui-close-button"]').click()
-        cy.get('td[data-cy="q-td--number"]:first').should('contain.text', LNPNumber.number)
-        cy.get('td[data-cy="q-td--routing-number"]:first').should('contain.text', LNPNumber.routing_number)
-        cy.get('td[data-cy="q-td--type"]:first').should('contain.text', 'testtype')
     })
 
-    it('Delete LNP number and check if they are deleted', () => {
-        cy.quickLogin(ngcpConfig.username, ngcpConfig.password)
-        cy.navigateMainMenu('settings / lnp')
+    context('LNP Number tests', () => {
+        it('Check if LNP Number with invalid values gets rejected', () => {
+            // Setup: Create LNP Carrier
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+                apiCreateLNPCarrier({ data: LNPCarrier, authHeader })
+            })
 
-        cy.locationShouldBe('#/lnp')
-        searchInDataTable(LNPCarrier.name)
-        cy.get('div[class="aui-data-table"] .q-checkbox').click()
-        cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
-        cy.get('a[data-cy="aui-data-table-row-menu--lnpNumberList"]').click()
-        deleteItemOnListPageBy(LNPNumber.number)
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / lnp')
+
+            cy.locationShouldBe('#/lnp')
+            searchInDataTable(LNPCarrier.name)
+            cy.get('div[class="aui-data-table"] .q-checkbox').click()
+            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
+            cy.intercept('GET', '**/api/lnpnumbers/**').as('getLNPNumbersPage')
+            cy.get('a[data-cy="aui-data-table-row-menu--lnpNumberList"]').click()
+
+            cy.wait('@getLNPNumbersPage')
+            cy.get('a[data-cy="aui-list-action--add"]').click()
+            cy.get('[data-cy="aui-save-button"]').click()
+            cy.get('label[data-cy="lnpnumber-number"]').find('div[role="alert"]').contains('Input is required').should('be.visible')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+            })
+        })
+
+        it('Create a LNP Number', () => {
+            // Setup: Create LNP Carrier, delete LNP Number if exists
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+                apiCreateLNPCarrier({ data: LNPCarrier, authHeader })
+            })
+
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / lnp')
+
+            cy.locationShouldBe('#/lnp')
+            searchInDataTable(LNPCarrier.name)
+            cy.get('div[class="aui-data-table"] .q-checkbox').click()
+            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
+            cy.intercept('GET', '**/api/lnpnumbers/**').as('getLNPNumbersPage')
+            cy.get('a[data-cy="aui-data-table-row-menu--lnpNumberList"]').click()
+
+            cy.wait('@getLNPNumbersPage')
+            cy.get('a[data-cy="aui-list-action--add"]').click()
+            cy.get('input[data-cy="lnpnumber-number"]').type(LNPNumber.number)
+            cy.get('input[data-cy="lnpnumber-routingnumber"]').type(LNPNumber.routing_number)
+            cy.get('input[data-cy="lnpnumber-type"]').type(LNPNumber.type)
+            cy.get('[data-cy="aui-save-button"]').click()
+
+            cy.get('div[role="alert"]').should('have.class', 'bg-positive')
+            cy.get('td[data-cy="q-td--number"]:first').should('contain.text', LNPNumber.number)
+            cy.get('td[data-cy="q-td--routing-number"]:first').should('contain.text', LNPNumber.routing_number)
+            cy.get('td[data-cy="q-td--type"]:first').should('contain.text', LNPNumber.type)
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+            })
+        })
+
+        it('Edit LNP Number', () => {
+            // Setup: Create LNP Carrier and LNP Number
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+                apiCreateLNPCarrier({ data: LNPCarrier, authHeader }).then(({ id }) => {
+                    apiCreateLNPNumber({ data: { ...LNPNumber, carrier_id: id }, authHeader })
+                })
+            })
+
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / lnp')
+
+            cy.locationShouldBe('#/lnp')
+            searchInDataTable(LNPCarrier.name)
+            cy.get('div[class="aui-data-table"] .q-checkbox').click()
+            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
+            cy.intercept('GET', '**/api/lnpnumbers/**').as('getLNPNumbersPage')
+            cy.get('a[data-cy="aui-data-table-row-menu--lnpNumberList"]').click()
+
+            cy.wait('@getLNPNumbersPage')
+            searchInDataTable(LNPNumber.number)
+            cy.get('div[class="aui-data-table"] .q-checkbox').click()
+            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
+            cy.get('a[data-cy="aui-data-table-row-menu--lnpNumberEdit"]').click()
+            cy.get('input[data-cy="lnpnumber-type"]').clear().type('testtype')
+            cy.get('[data-cy="aui-save-button"]').click()
+            cy.get('div[role="alert"]').should('have.class', 'bg-positive')
+            cy.get('[data-cy="aui-close-button"]').click()
+            cy.get('td[data-cy="q-td--number"]:first').should('contain.text', LNPNumber.number)
+            cy.get('td[data-cy="q-td--routing-number"]:first').should('contain.text', LNPNumber.routing_number)
+            cy.get('td[data-cy="q-td--type"]:first').should('contain.text', 'testtype')
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+            })
+        })
+
+        it('Delete LNP Number and check if they are deleted', () => {
+            // Setup: Create LNP Carrier and LNP Number
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+                apiCreateLNPCarrier({ data: LNPCarrier, authHeader }).then(({ id }) => {
+                    apiCreateLNPNumber({ data: { ...LNPNumber, carrier_id: id }, authHeader })
+                })
+            })
+
+            cy.quickLoginAUI(ngcpConfig.username, ngcpConfig.password)
+            cy.navigateMainMenu('settings / lnp')
+
+            cy.locationShouldBe('#/lnp')
+            searchInDataTable(LNPCarrier.name)
+            cy.get('div[class="aui-data-table"] .q-checkbox').click()
+            cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
+            cy.intercept('GET', '**/api/lnpnumbers/**').as('getLNPNumbersPage')
+            cy.get('a[data-cy="aui-data-table-row-menu--lnpNumberList"]').click()
+
+            cy.wait('@getLNPNumbersPage')
+            deleteItemOnListPageBy(LNPNumber.number)
+
+            // Cleanup
+            apiLoginAsSuperuser().then(authHeader => {
+                apiRemoveLNPNumberBy({ number: LNPNumber.number, authHeader })
+                apiRemoveLNPCarrierBy({ name: LNPCarrier.name, authHeader })
+            })
+        })
     })
 })

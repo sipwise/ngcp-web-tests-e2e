@@ -11,6 +11,10 @@ import {
     getRandomNum,
 } from '../../../support/e2e'
 
+let issppro = null
+const ngcpConfig = Cypress.config('ngcpConfig')
+const dayjs = require('dayjs')
+
 const domain = {
     domain: 'domainDashboard',
     reseller_id: 1
@@ -47,57 +51,56 @@ const loginInfo = {
     password: `${subscriber.webpassword}`
 }
 
-const ngcpConfig = Cypress.config('ngcpConfig')
-const dayjs = require('dayjs')
-var issppro = null
-
-context('Dashboard page tests', () => {
+context('Dashboard tests', () => {
     before(() => {
         Cypress.log({ displayName: 'API URL', message: ngcpConfig.apiHost })
         apiLoginAsSuperuser().then(authHeader => {
             Cypress.log({ displayName: 'INIT', message: 'Preparing environment...'})
-            cy.log('Preparing environment...')
-            apiRemoveSubscriberBy({ name: subscriber.username, authHeader })
-            apiRemoveCustomerBy({ name: customer.external_id, authHeader })
-            apiRemoveDomainBy({ name: domain.domain, authHeader })
-            cy.log('Data clean up pre-tests completed')
+            apiRemoveSubscriberBy({ username: subscriber.username, authHeader })
+            apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
+            apiRemoveDomainBy({ domain: domain.domain, authHeader })
+            cy.log('Finished data cleanup')
+            cy.request({
+                method: 'GET',
+                url: `${ngcpConfig.apiHost}/api/platforminfo`,
+                ...authHeader
+            }).then(({ body }) => {
+                if (body.type === 'sppro') {
+                    issppro = true
+                } else {
+                    issppro = false
+                    cy.log('Not a SPPRO instance, adapting "Access every page in conversations tab" test...')
+                }
+            })
             apiCreateDomain({ data: domain, authHeader })
             apiCreateCustomer({ data: customer, authHeader }).then(({ id }) => {
-                    subscriber.customer_id = id
+                subscriber.customer_id = id
             })
-            apiCreateSubscriber({ data:  subscriber, authHeader })
-            cy.intercept('GET', 'platforminfo?lang=en').as('platforminfo')
-            cy.visit('/')
-            cy.loginUiCSC(loginInfo.username, loginInfo.password)
-            cy.wait('@platforminfo').then(({ response }) => {
-                issppro = response.body.type === 'sppro'
-            })
-            apiRemoveSubscriberBy({ name: subscriber.username, authHeader })
+            cy.log('Finished data creation')
         })
     })
 
     beforeEach(() => {
+        cy.log('Start beforeEach() preperation...')
         apiLoginAsSuperuser().then(authHeader => {
-            apiRemoveSubscriberBy({ name: subscriber.username, authHeader }).then(() => {
+            apiRemoveSubscriberBy({ username: subscriber.username, authHeader }).then(() => {
                 apiCreateSubscriber({ data: subscriber, authHeader })
             })
         })
-        cy.visit('/')
+        cy.log('beforeEach() preperation complete, start running tests...')
     })
 
     after(() => {
-        Cypress.log({ displayName: 'END', message: 'Cleaning-up...' })
-        cy.log('Data clean up...')
+        Cypress.log({ displayName: 'END', message: 'Starting cleanup...' })
         apiLoginAsSuperuser().then(authHeader => {
-            apiRemoveCustomerBy({ name: customer.external_id, authHeader })
-            apiRemoveDomainBy({ name: domain.domain, authHeader })
+            apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
+            apiRemoveDomainBy({ domain: domain.domain, authHeader })
         })
+        cy.log('Cleanup complete!')
     })
 
     it('Check if links in Dashboard work properly', () => {
-        cy.loginUiCSC(loginInfo.username, loginInfo.password)
-        cy.get('a[href="#/user/dashboard"]').should('be.visible')
-
+        cy.quickLoginCSC(loginInfo.username, loginInfo.password)
         cy.get('div[data-cy="dashboard-view-voicebox"] a').click()
         cy.get('div[data-cy="conversations-empty"]').should('contain.text', 'No Voicemails found')
         cy.get('a[href="#/user/dashboard"]').click()
@@ -110,11 +113,19 @@ context('Dashboard page tests', () => {
         cy.get('main[id="csc-page-pbx-settings"]').should('be.visible')
     })
 
-    it('Try to access every page in conversations tab', () => {
-        cy.intercept('GET', '**/api/platforminfo').as('platforminfo')
-        cy.loginUiCSC(loginInfo.username, loginInfo.password)
-        cy.get('a[href="#/user/dashboard"]').should('be.visible')
+    it('Make a test call', () => {
+        cy.quickLoginCSC(loginInfo.username, loginInfo.password)
+        cy.get('a[href="#/user/home"]').click()
+        cy.get('input[data-cy="csc-call-number-input"]').type('testcontact')
+        cy.get('button[data-cy="start-call"]').click()
 
+        cy.get('div[class="csc-phone-number"] span').should('contain.text', 'Calling testcontact...')
+        cy.get('button[data-cy="end-call"]').click()
+        cy.get('input[data-cy="csc-call-number-input"]').should('be.visible')
+    })
+
+    it('Try to access every page in conversations tab', () => {
+        cy.quickLoginCSC(loginInfo.username, loginInfo.password)
         cy.get('a[href="#/user/conversations"]:first').click()
         if (issppro){
             cy.get('div[data-cy="conversations-empty"]').should('contain.text', 'No Calls, Voicemails or Faxes found')
