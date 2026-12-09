@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (26.3.1.26+0~mr26.3.1.26) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [337f30e] MT#66476 fix yarn installation to match other repositories
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Wed, 09 Dec 2026 15:44:56 +0100
+
 ngcp-web-tests-e2e (26.3.1.25+0~mr26.3.1.25) unstable; urgency=medium
 
   [ Nico Schedel ]
