@@ -2,7 +2,6 @@
 
 set -e
 
-# Image tag: 'latest' on master, the release branch name (e.g. 'mr26.3.1') on release branches
 readonly DOCKER_GLOBAL_IMAGE_NAME='docker.mgm.sipwise.com/ngcp-web-tests-e2e-trixie:latest'
 readonly DOCKER_LOCAL_IMAGE_NAME='ngcp-web-tests-e2e-trixie:latest'
 
