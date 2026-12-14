@@ -153,11 +153,19 @@ function createCallForwarding(type, destinationType, number = '0123456789', pbx 
     cy.get('[data-cy="csc-cf-save"]').click()
     cy.wait('@getCFMappingsPage')
     cy.get('[data-cy="csc-cf-save"]').should('not.exist')
-    cy.get('#csc-page-call-forwarding').should($page => {
+    if(Cypress.currentTest.titlePath[1] === "PBX Admin Call Forward tests") {
+        cy.get('#csc-page-pbx-seats-details').should($page => {
+            const sticky = $page.find('.q-page-sticky')[0]
+            const paddingTop = parseFloat($page.css('padding-top'))
+            expect(Math.round(paddingTop)).to.eq(sticky.offsetHeight)
+        })
+    } else {
+        cy.get('#csc-page-call-forwarding').should($page => {
         const sticky = $page.find('.q-page-sticky')[0]
         const paddingTop = parseFloat($page.css('padding-top'))
         expect(Math.round(paddingTop)).to.eq(sticky.offsetHeight)
-    })
+        })
+    }
 }
 
 context('Call Forwarding tests', () => {
