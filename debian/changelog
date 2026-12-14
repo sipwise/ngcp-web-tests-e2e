@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (12.5.1.56+0~mr12.5.1.56) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [b0f0bbe] MT#66476 backport missing run_web_e2e script changes to 12.5
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Mon, 14 Dec 2026 13:26:25 +0100
+
 ngcp-web-tests-e2e (12.5.1.55+0~mr12.5.1.55) unstable; urgency=medium
 
   [ Nico Schedel ]
