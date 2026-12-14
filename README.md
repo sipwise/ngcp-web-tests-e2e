@@ -13,8 +13,9 @@ AUI and CSC tests can be run in different ways:
 ## 1. How to use Cypress UI Interface
 ### Setup - Create config files
 Create the config files by running the below command.
-This command will copy the current `cypress.csc.template.js` and `cypress.aui.template.js` content and save it as
-`cypress.csc.config.js` and `cypress.aui.config.js` in your root folder
+This command runs both `tdd:setup` and `ci:setup`, creating `cypress.tdd.csc.config.js`, `cypress.tdd.aui.config.js`,
+`cypress.ci.csc.config.js` and `cypress.ci.aui.config.js` in your root folder from their templates.
+The Cypress UI (`start:csc` / `start:aui`) uses the `cypress.tdd.*.config.js` files.
 
 ```bash
 $ yarn run setup
