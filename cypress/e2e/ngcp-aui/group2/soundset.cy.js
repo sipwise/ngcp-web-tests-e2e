@@ -60,7 +60,7 @@ const reseller = {
 
 const soundSet = {
     reseller_id: 0,
-    name: 'soundsetTestCypress',
+    name: 'soundsetTestCypressAUI',
     description: 'This is a description of soundset from Cyress tests'
 }
 
