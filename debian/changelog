@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (13.5.1.59+0~mr13.5.1.59) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [43468fb] MT#62469 rename AUI soundset object
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Wed, 16 Dec 2026 13:19:35 +0100
+
 ngcp-web-tests-e2e (13.5.1.58+0~mr13.5.1.58) unstable; urgency=medium
 
   [ Nico Schedel ]
