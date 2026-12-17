@@ -749,8 +749,8 @@ context('Customer Details tests', () => {
 
             // Setup: Create Customer and Contact, remove PBX Group if exists
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
                 apiRemoveSubscriberBy({ username: pbxGroup.username, authHeader })
+                apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
                 apiRemoveCustomerContactBy({ email: customerContact.email, authHeader })
                 apiCreateCustomerContact({ data: customerContact, authHeader }).then(({ id }) => {
@@ -793,8 +793,8 @@ context('Customer Details tests', () => {
 
             // Setup: Create Customer, Contact and PBX Group
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
                 apiRemoveSubscriberBy({ username: pbxGroup.username, authHeader })
+                apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
                 apiRemoveCustomerContactBy({ email: customerContact.email, authHeader })
                 apiCreateCustomerContact({ data: customerContact, authHeader }).then(({ id }) => {
@@ -840,8 +840,8 @@ context('Customer Details tests', () => {
 
             // Setup: Create Customer, Contact and PBX Group
             apiLoginAsSuperuser().then(authHeader => {
-                apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
                 apiRemoveSubscriberBy({ username: pbxGroup.username, authHeader })
+                apiRemoveSubscriberBy({ username: pilotSubscriber.username, authHeader })
                 apiRemoveCustomerBy({ external_id: customer.external_id, authHeader })
                 apiRemoveCustomerContactBy({ email: customerContact.email, authHeader })
                 apiCreateCustomerContact({ data: customerContact, authHeader }).then(({ id }) => {
