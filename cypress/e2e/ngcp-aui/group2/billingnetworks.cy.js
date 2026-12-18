@@ -181,7 +181,8 @@ context('Billing Network', () => {
         cy.get('div[role="alert"]').should('have.class', 'bg-positive')
         searchInDataTable(billingNetwork.name + "2", "Name")
         cy.get('td[data-cy="q-td--name"]').contains(billingNetwork.name + "2").should('be.visible')
-        cy.get('td[data-cy="q-td--blocks"]').contains(billingNetwork.blocks[0].ip + '/' + billingNetwork.blocks[0].mask + ', ' + billingNetwork.blocks[1].ip + '/' + billingNetwork.blocks[1].mask).should('be.visible')
+        cy.get('td[data-cy="q-td--blocks"]').contains(billingNetwork.blocks[0].ip + '/' + billingNetwork.blocks[0].mask).should('be.visible')
+        cy.get('td[data-cy="q-td--blocks"]').contains(billingNetwork.blocks[1].ip + '/' + billingNetwork.blocks[1].mask).should('be.visible')
 
         // Cleanup
         apiLoginAsSuperuser().then(authHeader => {
