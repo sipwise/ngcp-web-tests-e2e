@@ -268,7 +268,8 @@ Cypress.Commands.add('CSCloginAPI', (username, password) => {
         password
     }
 
-    const apiLoginURL = `${Cypress.config('baseUrl')}/login_jwt`
+    // login_jwt lives at the host root, while the CSC baseUrl may carry a path (e.g. /v2 on mr12.5)
+    const apiLoginURL = `${new URL(Cypress.config('baseUrl')).origin}/login_jwt`
 
     return cy
         .request({
