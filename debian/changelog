@@ -1,3 +1,10 @@
+ngcp-web-tests-e2e (12.5.1.59+0~mr12.5.1.59) unstable; urgency=medium
+
+  [ Debora Crescenzo ]
+  * [ddaa23c] MT#67096 CSC API login: send login_jwt to the host root
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Fri, 18 Dec 2026 13:58:37 +0100
+
 ngcp-web-tests-e2e (12.5.1.58+0~mr12.5.1.58) unstable; urgency=medium
 
   [ Nico Schedel ]
