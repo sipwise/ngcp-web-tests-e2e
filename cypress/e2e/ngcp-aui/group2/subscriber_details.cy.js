@@ -141,10 +141,12 @@ context('Subscriber Details tests', () => {
             cy.get('div[class="aui-data-table"] .q-checkbox').click()
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
-
+            cy.intercept({ method: 'GET', pathname: '**/api/voicemailsettings/*' }).as('getVoicemailSettings')
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Voicemail Settings').click()
-            cy.get('label[data-cy="subscriber-pin"][aria-disabled="true"]').should('not.exist')
 
+            cy.wait('@getVoicemailSettings').then(voicemailSettings => {
+                cy.get('input[data-cy="subscriber-pin"][value="' + voicemailSettings?.response?.body?.pin + '"]').should('be.visible')
+            })
             cy.get('input[data-cy="subscriber-pin"]').type('abc')
             cy.get('[data-cy="aui-save-button"]').click()
             cy.get('[data-cy="subscriber-pin"] div[role="alert"]').should('be.visible')
@@ -432,7 +434,7 @@ context('Subscriber Details tests', () => {
             cy.get('div[class="aui-data-table"] .q-checkbox').click()
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
-            cy.intercept('GET', '**/api/subscriberlocationmappings/**').as('getSubscriberLocationMappingPage')
+            cy.intercept({ method: 'GET', pathname: '**/api/subscriberlocationmappings/**' }).as('getSubscriberLocationMappingPage')
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Location Mappings').click()
 
             cy.wait('@getSubscriberLocationMappingPage')
@@ -470,7 +472,7 @@ context('Subscriber Details tests', () => {
             cy.get('div[class="aui-data-table"] .q-checkbox').click()
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
-            cy.intercept('GET', '**/api/subscriberlocationmappings/**').as('getSubscriberLocationMappingPage')
+            cy.intercept({ method: 'GET', pathname: '**/api/subscriberlocationmappings/**' }).as('getSubscriberLocationMappingPage')
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Location Mappings').click()
 
             cy.wait('@getSubscriberLocationMappingPage')
@@ -515,7 +517,7 @@ context('Subscriber Details tests', () => {
             cy.get('div[class="aui-data-table"] .q-checkbox').click()
             cy.get('button[data-cy="aui-list-action--edit-menu-btn"]').click()
             cy.get('a[data-cy="aui-data-table-row-menu--subscriberDetails"]').click()
-            cy.intercept('GET', '**/api/subscriberlocationmappings/**').as('getSubscriberLocationMappingPage')
+            cy.intercept({ method: 'GET', pathname: '**/api/subscriberlocationmappings/**' }).as('getSubscriberLocationMappingPage')
             cy.get('div[data-cy="aui-detail-page-menu"]').contains('Location Mappings').click()
 
             cy.wait('@getSubscriberLocationMappingPage')
